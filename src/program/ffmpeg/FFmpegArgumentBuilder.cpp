@@ -505,9 +505,9 @@ std::vector<std::string> FFmpegArgumentBuilder::build() {
 
   result.push_back("-c:v " + Encoders_N::definition(arguments.running_encoder));
 
-  result.push_back("-preset slow");
+  result.push_back("-preset " + container->getVideoCodec()->getRunningPreset());
 
-  result.push_back("-level 4.1");
+  result.push_back("-level " + container->getVideoCodec()->getRunningLevel());
 
   // TODO: refactor to handle the differing control rate flags
   // for each codec
