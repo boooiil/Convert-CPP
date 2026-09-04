@@ -6,6 +6,7 @@
 #include "src/program/settings/arguments/EnumArgument.h"
 #include "src/program/settings/arguments/FlagArgument.h"
 #include "src/program/settings/arguments/IntegerArgument.h"
+#include "src/program/settings/arguments/StringArgument.h"
 #include "src/program/settings/arguments/TimeStringArgument.h"
 #include "src/program/settings/arguments/TimeStringVectorArgument.h"
 #include "src/program/settings/arguments/VectorArgument.h"
@@ -43,6 +44,7 @@ public:
     LOGGINGOPTIONS,  // EnumStringArgument<LoggingFormat>,
     OVERWRITE,       // FlagArgument
     PARENT,          // FlagArgument
+    PRESET,          // StringArgument
     QUALITY,         // QualityArgument
     START,           // TimeStringArgument
     SUBTITLECODECS,  // VectorArgument<std::string>
@@ -98,6 +100,8 @@ public:
       return DefinitionRegistry::get("command_overwrite");
     case PARENT:
       return DefinitionRegistry::get("command_parent");
+    case PRESET:
+      return DefinitionRegistry::get("command_preset");
     case QUALITY:
       return DefinitionRegistry::get("command_quality");
     case START:
@@ -208,6 +212,10 @@ template <> struct CommandValueType<Command_N::OVERWRITE> {
 
 template <> struct CommandValueType<Command_N::PARENT> {
   using type = FlagArgument;
+};
+
+template <> struct CommandValueType<Command_N::PRESET> {
+  using type = StringArgument;
 };
 
 template <> struct CommandValueType<Command_N::QUALITY> {

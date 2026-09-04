@@ -24,8 +24,26 @@ public:
     AV1,
     AV1_AMF,
     AV1_NVENC,
-    AV1_QSV
+    AV1_QSV,
+
+    LIBVPX_VP9,
+    LIBAOM_AV1,
+    LIBSVTAV1,
   };
+
+  // TODO: remove this and implement a better system
+  // if we have auto gen classes and a factory why do we need
+  // these enums if we can just search
+  static const Definition &definition(Encoders encoder, std::string &name) {
+    const Definition &def = definition(encoder);
+
+    if (def.getName() == "encoder_invalid") {
+      static thread_local Definition loc = Definition(name, {name}, "", "");
+      return loc;
+    } else {
+      return def;
+    }
+  }
 
   static const Definition &definition(Encoders encoder) {
 
@@ -54,6 +72,13 @@ public:
       return DefinitionRegistry::get("encoder_av1_nvenc");
     case AV1_QSV:
       return DefinitionRegistry::get("encoder_av1_qsv");
+    case LIBVPX_VP9:
+      return DefinitionRegistry::get("encoder_vp9_libvpx");
+    case LIBAOM_AV1:
+      return DefinitionRegistry::get("encoder_av1_libaom");
+    case LIBSVTAV1:
+      return DefinitionRegistry::get("encoder_av1_libsvt");
+
     default:
       return DefinitionRegistry::get("encoder_invalid");
     }

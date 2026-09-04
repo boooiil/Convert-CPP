@@ -35,6 +35,8 @@
             "webvtt"
         ],
         "supportedVideoCodecs": [
+            "libsvtav1",
+            "libvpx-vp9",
             "av1",
             "av1_amf",
             "av1_nvenc",
