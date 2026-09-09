@@ -7,6 +7,7 @@
         },
         "name": "av1_amf",
         "displayName": "av1_amf",
+        "isHardware": true,
         "aliases": [
             "av1_amf",
             "amf_av1",
@@ -49,6 +50,7 @@
         },
         "name": "av1_nvenc",
         "displayName": "av1_nvenc",
+        "isHardware": true,
         "aliases": [
             "av1_nvenc",
             "nvenc_av1",
@@ -90,6 +92,7 @@
         },
         "name": "av1_qsv",
         "displayName": "av1_qsv",
+        "isHardware": true,
         "aliases": [
             "av1_qsv",
             "qsv_av1",
@@ -169,6 +172,7 @@
         },
         "name": "h264_amf",
         "displayName": "h264_amf",
+        "isHardware": true,
         "aliases": [
             "h264_amf",
             "amf_h264",
@@ -211,6 +215,7 @@
         },
         "name": "h264_nvenc",
         "displayName": "h264_nvenc",
+        "isHardware": true,
         "aliases": [
             "h264_nvenc",
             "nvenc_h264",
@@ -259,6 +264,7 @@
         },
         "name": "h264_qsv",
         "displayName": "h264_qsv",
+        "isHardware": true,
         "aliases": [
             "h264_qsv",
             "qsv_h264",
@@ -363,6 +369,7 @@
         },
         "name": "hevc_amf",
         "displayName": "hevc_amf",
+        "isHardware": true,
         "aliases": [
             "hevc_amf",
             "amf_hevc",
@@ -404,6 +411,7 @@
         },
         "name": "hevc_nvenc",
         "displayName": "hevc_nvenc",
+        "isHardware": true,
         "aliases": [
             "hevc_nvenc",
             "nvenc_hevc",
@@ -452,6 +460,7 @@
         },
         "name": "hevc_qsv",
         "displayName": "hevc_qsv",
+        "isHardware": true,
         "aliases": [
             "hevc_qsv",
             "qsv_hevc",
