@@ -20,7 +20,9 @@ public:
     FAILED_FILE_MISSING,
     FAILED_FILE_PERMISSIONS,
     FAILED_FILE_NOT_RECOGNIZED,
-    FAILED_HARDWARE,
+    FAILED_HARDWARE_DECODE,
+    FAILED_HARDWARE_ENCODE,
+    FAILED_HARDWARE_GENERAL,
     FAILED_INVALID_AUDIO_CHANNELS,
     FAILED_INVALID_AUDIO_STREAMS,
     FAILED_INVALID_DURATION_SS,
@@ -59,8 +61,12 @@ public:
       return DefinitionRegistry::get("activity_failed_file_permissions");
     case FAILED_FILE_NOT_RECOGNIZED:
       return DefinitionRegistry::get("activity_failed_file_not_recognized");
-    case FAILED_HARDWARE:
-      return DefinitionRegistry::get("activity_failed_hardware");
+    case FAILED_HARDWARE_DECODE:
+      return DefinitionRegistry::get("activity_failed_hardware_decode");
+    case FAILED_HARDWARE_ENCODE:
+      return DefinitionRegistry::get("activity_failed_hardware_encode");
+    case FAILED_HARDWARE_GENERAL:
+      return DefinitionRegistry::get("activity_failed_hardware_general");
     case FAILED_INVALID_AUDIO_CHANNELS:
       return DefinitionRegistry::get("activity_failed_invalid_audio_channels");
     case FAILED_INVALID_AUDIO_STREAMS:

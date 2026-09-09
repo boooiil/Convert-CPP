@@ -91,13 +91,31 @@
         "short_description": "File not recognized failure.",
         "long_description": "The media process failed because the input file format is not recognized."
     },
-    "activity_failed_hardware": {
-        "name": "failed_hardware",
+    "activity_failed_hardware_decode": {
+        "name": "failed_hardware_decode",
         "aliases": [
-            "activity_failed_hardware",
-            "failed_hardware_activity"
+            "activity_failed_hardware_decode",
+            "failed_hardware_decode_activity"
         ],
-        "short_description": "Hardware failure.",
+        "short_description": "Hardware decoder failure.",
+        "long_description": "The media process failed due to insufficient hardware for the specified decoder."
+    },
+    "activity_failed_hardware_encode": {
+        "name": "failed_hardware_encode",
+        "aliases": [
+            "activity_failed_hardware_encode",
+            "failed_hardware_encode_activity"
+        ],
+        "short_description": "Hardware encoder failure.",
+        "long_description": "The media process failed due to insufficient hardware for the specified encoder."
+    },
+    "activity_failed_hardware": {
+        "name": "failed_hardware_general",
+        "aliases": [
+            "activity_failed_hardware_general",
+            "failed_hardware_general_activity"
+        ],
+        "short_description": "Hardware general failure.",
         "long_description": "The media process failed due to a hardware-related error or malfunction."
     },
     "activity_failed_invalid_audio_channels": {

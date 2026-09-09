@@ -8,7 +8,6 @@
 #include "../../../utils/StringUtils.h"
 #include "../../../utils/logging/Logger.h"
 #include "../../settings/enums/Activity_N.h"
-#include "../../settings/enums/Encoders_N.h"
 #include "Media.h"
 #include "MediaProcess.h"
 #include "src/program/context/Arguments.h"
@@ -71,7 +70,7 @@ void MediaProcessConversion::parse(std::string data) {
     delete codec;
 
     if (is_hardware_encoder) {
-      this->object->setActivity(Activity_N::FAILED_HARDWARE);
+      this->object->setActivity(Activity_N::FAILED_HARDWARE_ENCODE);
     } else {
       throw std::runtime_error(
           "Out of memory error occurred but hardware encoding is not enabled. "
@@ -100,6 +99,11 @@ void MediaProcessConversion::parse(std::string data) {
   } else if (StringUtils::contains(data,
                                    "from text to text or bitmap to bitmap")) {
     this->object->setActivity(Activity_N::FAILED_SUBTITLE_ENCODING_INVALID);
+  } else if (StringUtils::contains(
+                 data, "Hardware is lacking required capabilities") ||
+             StringUtils::contains(data,
+                                   "hwaccel initialisation returned error")) {
+    this->object->setActivity(Activity_N::FAILED_HARDWARE_DECODE);
   }
 
   else if (RegexUtils::isMatch(data, "frame=\\s*(\\d+)")) {
