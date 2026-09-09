@@ -7,10 +7,11 @@
 #include <sys/types.h>
 #include <vector>
 
-#include "src/program/ffmpeg/attachment/BaseAttachment.h"
-#include "src/program/ffmpeg/audio/BaseAudioCodec.h"
-#include "src/program/ffmpeg/subtitle/BaseSubtitleCodec.h"
-#include "src/program/ffmpeg/video/BaseVideoCodec.h"
+#include "src/program/ffmpeg/codecs/BaseCodec.h"
+#include "src/program/ffmpeg/codecs/attachment/BaseAttachment.h"
+#include "src/program/ffmpeg/codecs/audio/BaseAudioCodec.h"
+#include "src/program/ffmpeg/codecs/subtitle/BaseSubtitleCodec.h"
+#include "src/program/ffmpeg/codecs/video/BaseVideoCodec.h"
 #include "src/utils/logging/Logger.h"
 
 /**
@@ -30,7 +31,7 @@
  *      - ??
  */
 
-class BaseContainer {
+class BaseContainer : public BaseCodec {
 public:
   // BaseContainer(BaseAudioCodec* _audio_codec,
   //               BaseSubtitleCodec* _subtitle_codec,
@@ -60,10 +61,6 @@ public:
       delete video_codec;
     }
   };
-
-  virtual const std::string getName() const = 0;
-  virtual const std::string getDisplayName() const = 0;
-  virtual const std::set<std::string> getAliases() const = 0;
 
   virtual const std::vector<std::string> supportedVideoCodecs() const = 0;
   virtual const std::string fallbackVideoCodec() const = 0;

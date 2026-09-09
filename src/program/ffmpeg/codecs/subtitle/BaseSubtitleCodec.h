@@ -1,20 +1,24 @@
 #ifndef BASE_SUBTITLE_CODEC_H
 #define BASE_SUBTITLE_CODEC_H
 
+#include "src/program/ffmpeg/codecs/BaseCodec.h"
 #include <set>
 #include <string>
 
-class BaseSubtitleCodec {
+class BaseSubtitleCodec : public BaseCodec {
 public:
   virtual ~BaseSubtitleCodec() = default;
-  virtual auto getName() const -> const std::string {
+  auto getName() const -> const std::string override {
     return "BaseSubtitleCodec";
   };
-  virtual auto getDisplayName() const -> const std::string {
+  auto getDisplayName() const -> const std::string override {
     return "Base Subtitle Codec";
   };
+  auto getAliases() const -> const std::set<std::string> override {
+    return {};
+  };
+
   virtual auto getArg() const -> const std::string { return ""; };
-  virtual auto getAliases() const -> const std::set<std::string> { return {}; };
   virtual auto isImage() const -> const bool { return false; };
 
   void setIndex(const int &idx) { this->index = idx; }

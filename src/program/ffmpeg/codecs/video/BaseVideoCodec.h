@@ -4,15 +4,16 @@
 #include <set>
 #include <vector>
 
+#include "src/program/ffmpeg/codecs/BaseCodec.h"
 #include "src/program/settings/enums/Encoders_N.h"
 #include "src/program/settings/enums/Tunes_N.h"
 
-class BaseVideoCodec {
+class BaseVideoCodec : public BaseCodec {
 public:
   BaseVideoCodec(std::string runningPreset, std::string runningLevel,
-                 Tunes_N::Tunes runningTune)
+                 Tunes_N::Tunes runningTune, bool isHardware)
       : runningPreset(runningPreset), runningLevel(runningLevel),
-        runningTune(runningTune) {};
+        runningTune(runningTune), isHardware(isHardware) {};
   virtual ~BaseVideoCodec() {}
 
   /**
@@ -23,13 +24,15 @@ public:
   virtual auto getType() const -> const Encoders_N::Encoders {
     return Encoders_N::INVALID;
   };
-  virtual auto getName() const -> const std::string {
+  auto getName() const -> const std::string override {
     return "BaseVideoCodec";
   };
-  virtual auto getDisplayName() const -> const std::string {
+  auto getDisplayName() const -> const std::string override {
     return "Base Video Codec";
   };
-  virtual auto getAliases() const -> const std::set<std::string> { return {}; };
+  auto getAliases() const -> const std::set<std::string> override {
+    return {};
+  };
 
   /**
    * @brief The control rate flag used by this codec.
@@ -84,6 +87,8 @@ public:
     this->runningTune = getTune(tune);
   };
 
+  bool isHardwareEncoder() { return this->isHardware; }
+
 private:
   template <typename T, typename C>
   auto getParam(const T &search, const std::vector<T> (C::*provider)() const,
@@ -101,6 +106,7 @@ private:
   std::string runningPreset;
   std::string runningLevel;
   Tunes_N::Tunes runningTune;
+  bool isHardware;
 };
 
 #endif // BASE_VIDEO_CODEC_H

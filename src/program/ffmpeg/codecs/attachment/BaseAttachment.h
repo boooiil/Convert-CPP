@@ -1,21 +1,24 @@
 #ifndef E22A1483_AF8A_4C83_A7FF_85A71F530D51
 #define E22A1483_AF8A_4C83_A7FF_85A71F530D51
 
+#include "src/program/ffmpeg/codecs/BaseCodec.h"
 #include <set>
 #include <string>
 
-class BaseAttachment {
+class BaseAttachment : public BaseCodec {
 public:
   virtual ~BaseAttachment() = default;
   BaseAttachment() {};
 
-  virtual auto getName() const -> const std::string {
+  auto getName() const -> const std::string override {
     return "BaseAttachment";
   };
-  virtual auto getDisplayName() const -> const std::string {
+  auto getDisplayName() const -> const std::string override {
     return "Base Attachment";
   };
-  virtual auto getAliases() const -> const std::set<std::string> { return {}; };
+  auto getAliases() const -> const std::set<std::string> override {
+    return {};
+  };
 
   void setIndex(const int &idx) { this->index = idx; }
   const int getIndex() const { return this->index; }

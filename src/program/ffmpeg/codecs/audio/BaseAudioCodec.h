@@ -1,24 +1,27 @@
 #ifndef BASE_AUDIO_CODEC_H
 #define BASE_AUDIO_CODEC_H
 
+#include "src/program/ffmpeg/codecs/BaseCodec.h"
 #include <set>
 #include <string>
 #include <vector>
 
-class BaseAudioCodec {
+class BaseAudioCodec : public BaseCodec {
 public:
   virtual ~BaseAudioCodec() = default;
   BaseAudioCodec(int channel, int sampleRate, std::string bitDepth)
       : runningChannel(channel), runningSampleRate(sampleRate),
         runningBitDepth(bitDepth), runningBitrate(-1) {};
 
-  virtual auto getName() const -> const std::string {
+  auto getName() const -> const std::string override {
     return "BaseAudioCodec";
   };
-  virtual auto getDisplayName() const -> const std::string {
+  auto getDisplayName() const -> const std::string override {
     return "Base Audio Codec";
   };
-  virtual auto getAliases() const -> const std::set<std::string> { return {}; };
+  auto getAliases() const -> const std::set<std::string> override {
+    return {};
+  };
   virtual auto supportedChannels() const -> const std::vector<int> = 0;
   virtual auto fallbackChannel() const -> const int = 0;
 
