@@ -32,11 +32,11 @@ else:
 
 generated_paths = [
     root /"src" / "program" / "definitions",
-    root / "src" / "program" / "ffmpeg" / "attachment",
-    root / "src" / "program" / "ffmpeg" / "audio",
-    root / "src" / "program" / "ffmpeg" / "container",
-    root / "src" / "program" / "ffmpeg" / "subtitle",
-    root / "src" / "program" / "ffmpeg" / "video",
+    root / "src" / "program" / "ffmpeg" / "codecs" / "attachment",
+    root / "src" / "program" / "ffmpeg" / "codecs" / "audio",
+    root / "src" / "program" / "ffmpeg" / "codecs" / "container",
+    root / "src" / "program" / "ffmpeg" / "codecs" / "subtitle",
+    root / "src" / "program" / "ffmpeg" / "codecs" / "video",
     ]
 
 def rm_recursive(path: Path):

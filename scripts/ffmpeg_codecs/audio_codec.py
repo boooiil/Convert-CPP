@@ -47,7 +47,7 @@ def generate(source: str, destination: str) :
         body: str = f"""#ifndef AUDIO_CODEC_{class_name}_GENERATED_H
 #define AUDIO_CODEC_{class_name}_GENERATED_H
 
-#include "src/program/ffmpeg/audio/BaseAudioCodec.h"
+#include "src/program/ffmpeg/codecs/audio/BaseAudioCodec.h"
 #include <set>
 #include <string>
 #include <vector>

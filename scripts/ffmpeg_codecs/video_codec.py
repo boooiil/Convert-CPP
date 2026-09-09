@@ -12,6 +12,7 @@ class VideoCodec(TypedDict):
     name: str
     displayName: str
     controlRateFlag: str
+    isHardware: str
     aliases: List[str]
     supportedPresets: List[str]
     supportedLevels: List[str]
@@ -40,11 +41,16 @@ def generate(source: str, destination: str):
         supportedPresets = ", ".join([f'"{preset}"' for preset in value['supportedPresets']])
         supportedLevels = ", ".join([f'"{level}"' for level in value['supportedLevels']])
         supportedTunes = ", ".join([f'Tunes_N::{tune}' for tune in value['supportedTunes']])
+        
+        if 'isHardware' not in value.keys():
+            value['isHardware'] = "false"
+        else:
+            value['isHardware'] = f"{value['isHardware']}".lower()
 
         body: str = f"""#ifndef VIDEO_CODEC_{class_name}_GENERATED_H
 #define VIDEO_CODEC_{class_name}_GENERATED_H
 
-#include "src/program/ffmpeg/video/BaseVideoCodec.h"
+#include "src/program/ffmpeg/codecs/video/BaseVideoCodec.h"
 #include <set>
 #include <string>
 #include <vector>
@@ -54,7 +60,7 @@ class VideoCodec_{class_name}_Generated : public BaseVideoCodec {{
     VideoCodec_{class_name}_Generated(std::string runningPreset = "{defaults['runningPreset']}",
                      std::string runningLevel = "{defaults['runningLevel']}",
                      Tunes_N::Tunes runningTune = Tunes_N::{defaults['runningTune']}):
-                     BaseVideoCodec(runningPreset, runningLevel, runningTune) {{}};
+                     BaseVideoCodec(runningPreset, runningLevel, runningTune, {value['isHardware']}) {{}};
     
     auto getName() const -> const std::string override {{ return "{value['name']}"; }};
     auto getDisplayName() const -> const std::string override {{ return "{value['displayName']}"; }};

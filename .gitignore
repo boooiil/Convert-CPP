@@ -20,7 +20,7 @@
 # Ignore all generated files
 /**/scripts/**/__pycache__/**
 src/**/meson.build
-src/**/ffmpeg/*/*_Generated.h
-src/**/ffmpeg/*/*Factory.cpp
+src/**/ffmpeg/*/*/*_Generated.h
+src/**/ffmpeg/*/*/*Factory.cpp
 src/**/definitions/*_Generated.h
 src/**/definitions/*Registry.cpp
