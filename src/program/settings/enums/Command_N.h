@@ -3,6 +3,13 @@
 
 #include "src/program/definitions/Definition.h"
 #include "src/program/definitions/DefinitionRegistry.h"
+#include "src/program/ffmpeg/codecs/CodecFactory.h"
+#include "src/program/ffmpeg/codecs/audio/BaseAudioCodec.h"
+#include "src/program/ffmpeg/codecs/container/BaseContainer.h"
+#include "src/program/ffmpeg/codecs/subtitle/BaseSubtitleCodec.h"
+#include "src/program/ffmpeg/codecs/video/BaseVideoCodec.h"
+#include "src/program/ffmpeg/codecs/video/VideoCodecFactory.h"
+#include "src/program/settings/arguments/CodecArgument.h"
 #include "src/program/settings/arguments/EnumArgument.h"
 #include "src/program/settings/arguments/FlagArgument.h"
 #include "src/program/settings/arguments/IntegerArgument.h"
@@ -10,9 +17,8 @@
 #include "src/program/settings/arguments/TimeStringArgument.h"
 #include "src/program/settings/arguments/TimeStringVectorArgument.h"
 #include "src/program/settings/arguments/VectorArgument.h"
+#include "src/program/settings/arguments/VectorCodecArgument.h"
 #include "src/program/settings/arguments/video/Quality.h"
-#include "src/program/settings/enums/Container_N.h"
-#include "src/program/settings/enums/Encoders_N.h"
 #include "src/program/settings/enums/HWAccelerators_N.h"
 #include "src/program/settings/enums/LogFormat_N.h"
 #include "src/program/settings/enums/Tunes_N.h"
@@ -135,7 +141,7 @@ template <> struct CommandValueType<Command_N::AUDIOCHANNELS> {
 };
 
 template <> struct CommandValueType<Command_N::AUDIOCODEC> {
-  using type = VectorArgument<std::string>;
+  using type = VectorCodecArgument<CodecFactory::AUDIO>;
 };
 
 template <> struct CommandValueType<Command_N::AUDIOSTREAMS> {
@@ -167,7 +173,7 @@ template <> struct CommandValueType<Command_N::CONSTRAIN> {
 };
 
 template <> struct CommandValueType<Command_N::CONTAINER> {
-  using type = EnumArgument<Container_N::Container>;
+  using type = CodecArgument<CodecFactory::CONTAINER>;
 };
 
 template <> struct CommandValueType<Command_N::CRF> {
@@ -179,7 +185,7 @@ template <> struct CommandValueType<Command_N::DISPLAYREFRESH> {
 };
 
 template <> struct CommandValueType<Command_N::ENCODER> {
-  using type = EnumArgument<Encoders_N::Encoders>;
+  using type = CodecArgument<CodecFactory::VIDEO>;
 };
 
 template <> struct CommandValueType<Command_N::HELP> {
@@ -227,7 +233,7 @@ template <> struct CommandValueType<Command_N::START> {
 };
 
 template <> struct CommandValueType<Command_N::SUBTITLECODECS> {
-  using type = VectorArgument<std::string>;
+  using type = VectorCodecArgument<CodecFactory::SUBTITLE>;
 };
 
 template <> struct CommandValueType<Command_N::SUBTITLESTREAMS> {

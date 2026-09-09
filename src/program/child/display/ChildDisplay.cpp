@@ -49,8 +49,7 @@ void ChildDisplay::print(JSONSerializableRunner &ticker) {
       LogColor::fgCyan, LogColor::fgWhite);
 
   std::string encoder = StringUtils::bracket(
-      "TARGET ENC", DefinitionRegistry::defFromEnum(
-                        argumentRegistry.get_p<Command_N::ENCODER>().get()));
+      "TARGET ENC", argumentRegistry.get_p<Command_N::ENCODER>());
 
   std::string resolution = StringUtils::bracket(
       "RES", argumentRegistry.get_p<Command_N::QUALITY>().get().name);
@@ -61,8 +60,7 @@ void ChildDisplay::print(JSONSerializableRunner &ticker) {
   std::string amount = StringUtils::bracket(
       "AMOUNT", argumentRegistry.get_p<Command_N::AMOUNT>().toString());
   std::string container = StringUtils::bracket(
-      "CONTAINER",
-      Container_N::definition(argumentRegistry.get_p<Command_N::CONTAINER>()));
+      "CONTAINER", argumentRegistry.get_p<Command_N::CONTAINER>());
 
   // std::string a = ArgumentRegistry::get_p<IntegerArgument>("-a");
 

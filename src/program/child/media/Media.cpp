@@ -18,9 +18,10 @@
 #include "src/program/child/media/file/FileContainer.h"
 #include "src/program/definitions/DefinitionRegistry.h"
 #include "src/program/ffmpeg/FFmpegArgumentBuilder.h"
+#include "src/program/ffmpeg/codecs/CodecFactory.h"
+#include "src/program/ffmpeg/codecs/video/BaseVideoCodec.h"
 #include "src/program/settings/enums/Activity_N.h"
 #include "src/program/settings/enums/Command_N.h"
-#include "src/program/settings/enums/Encoders_N.h"
 #include "src/program/settings/enums/HWAccelerators_N.h"
 #include "src/utils/ListUtils.h"
 #include "src/utils/NumberUtils.h"
@@ -35,8 +36,7 @@ Media::Media(Arguments &arguments, uuids::uuid id, std::string name,
       file(FileContainer(
           name, path,
           arguments.argumentRegistry.get_p<Command_N::QUALITY>().get().name,
-          Container_N::definition(
-              arguments.argumentRegistry.get_p<Command_N::CONTAINER>()))),
+          arguments.argumentRegistry.get_p<Command_N::CONTAINER>())),
       arguments(arguments) {}
 
 Media::~Media() {
@@ -211,8 +211,14 @@ std::string Media::convertingLine() const {
   std::string accel_letter =
       HWAccelerators_N::getLetter(this->arguments.running_hw_accel);
 
+  // TODO: dont like this
+  BaseVideoCodec *codec = CodecFactory::createFrom<CodecFactory::VIDEO>(
+      this->arguments.running_encoder);
+  bool is_hardware_encoder = codec->isHardwareEncoder();
+  delete codec;
+
   std::string encoder_letter =
-      Encoders_N::getLetter(this->arguments.running_encoder);
+      is_hardware_encoder ? LogColor::fgWhite("S") : LogColor::fgGreen("H");
 
   std::string activity_letter = Activity_N::getLetter(this->activity);
 

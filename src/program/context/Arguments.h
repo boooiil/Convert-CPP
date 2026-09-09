@@ -4,7 +4,6 @@
 #include "src/program/context/RuntimeEnvironment.h"
 #include "src/program/generics/JSONSerializable.h"
 #include "src/program/registry/ArgumentRegistry.h"
-#include "src/program/settings/enums/Encoders_N.h"
 #include "src/program/settings/enums/HWAccelerators_N.h"
 #include "src/program/settings/enums/Tunes_N.h"
 #include <memory>
@@ -25,7 +24,7 @@ struct Arguments : JSONSerializable {
   RuntimeEnvironment &run_env;
 
   // this will eventually be moved to Media
-  Encoders_N::Encoders running_encoder;
+  std::string running_encoder;
   // this will eventually be moved to Media
   HWAccelerators_N::HWAccelerators running_hw_accel;
 

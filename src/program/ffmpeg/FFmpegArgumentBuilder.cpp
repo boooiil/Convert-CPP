@@ -5,21 +5,17 @@
 #include "src/program/Program.h"
 #include "src/program/child/media/Media.h"
 #include "src/program/child/media/MediaFormat.h"
-#include "src/program/ffmpeg/attachment/AttachmentFactory.h"
-#include "src/program/ffmpeg/audio/AudioCodecFactory.h"
-#include "src/program/ffmpeg/audio/BaseAudioCodec.h"
-#include "src/program/ffmpeg/container/BaseContainer.h"
-#include "src/program/ffmpeg/container/ContainerFactory.h"
+#include "src/program/ffmpeg/codecs/CodecFactory.h"
+#include "src/program/ffmpeg/codecs/audio/BaseAudioCodec.h"
+#include "src/program/ffmpeg/codecs/container/BaseContainer.h"
+#include "src/program/ffmpeg/codecs/subtitle/BaseSubtitleCodec.h"
+#include "src/program/ffmpeg/codecs/video/BaseVideoCodec.h"
 #include "src/program/ffmpeg/probe/ProbeResultStreamAttachment.h"
-#include "src/program/ffmpeg/subtitle/SubtitleCodecFactory.h"
-#include "src/program/ffmpeg/video/VideoCodecFactory.h"
 #include "src/program/registry/ArgumentRegistry.h"
 #include "src/program/settings/arguments/StringArgument.h"
 #include "src/program/settings/arguments/TimeStringVectorArgument.h"
 #include "src/program/settings/arguments/VectorArgument.h"
 #include "src/program/settings/enums/Command_N.h"
-#include "src/program/settings/enums/Container_N.h"
-#include "src/program/settings/enums/Encoders_N.h"
 #include "src/program/settings/enums/HWAccelerators_N.h"
 #include "src/utils/ListUtils.h"
 #include "src/utils/logging/LogColor.h"
@@ -32,9 +28,8 @@ FFmpegArgumentBuilder::FFmpegArgumentBuilder(Media *_media)
   ArgumentRegistry &argumentRegistry = arguments.argumentRegistry;
   MediaFormat format = argumentRegistry.get_p<Command_N::QUALITY>().get();
 
-  Encoders_N::Encoders wanted_enc =
-      argumentRegistry.get_p<Command_N::ENCODER>().get();
-  Container_N::Container wanted_container =
+  std::string wanted_enc = argumentRegistry.get_p<Command_N::ENCODER>().get();
+  std::string wanted_container =
       argumentRegistry.get_p<Command_N::CONTAINER>().get();
 
   // audio streams desired by the user
@@ -58,13 +53,12 @@ FFmpegArgumentBuilder::FFmpegArgumentBuilder(Media *_media)
 
   // TODO: either use enums for codecs or strings for everything
 
-  auto videoCodec =
-      VideoCodecFactory::create(Encoders_N::definition(wanted_enc));
-  auto audioCodecs = std::vector<BaseAudioCodec *>();
-  auto subtitleCodecs = std::vector<BaseSubtitleCodec *>();
+  auto videoCodec = CodecFactory::createFrom<CodecFactory::VIDEO>(wanted_enc);
+  //  auto audioCodecs = std::vector<BaseAudioCodec *>();
+  //  auto subtitleCodecs = std::vector<BaseSubtitleCodec *>();
 
   this->container =
-      ContainerFactory::create(Container_N::definition(wanted_container));
+      CodecFactory::createFrom<CodecFactory::CONTAINER>(wanted_container);
 
   LOG_DEBUG(Logger::Priority::INFO, "Container ptr: {}",
             static_cast<void *>(container));
@@ -102,6 +96,12 @@ FFmpegArgumentBuilder::~FFmpegArgumentBuilder() {
 std::vector<BaseAudioCodec *>
 FFmpegArgumentBuilder::generateAudioCodecs(const VectorArgument<int> &streams,
                                            ArgumentRegistry &argumentRegistry) {
+
+  // TODO: This needs reworked. I am creating another pointer instead of using
+  // the exsiting pointer. I think that maybe we make the pointers in the
+  // argument a shared pointer? Or maybe just make them store strings
+  // from the CodecFactory::getName? Not sure, but this way is wasteful.
+
   // cases:
   // 1. audio streams (vec<int>) match audio codecs (vec<AudioCodec>)
   // - use provided codecs
@@ -163,21 +163,23 @@ FFmpegArgumentBuilder::generateAudioCodecs(const VectorArgument<int> &streams,
     if (wanted_codecs.size() > i) {
       LOG_DEBUG(Logger::Priority::INFO, "Audio index [", i,
                 "] is using codec (", wanted_codecs[i], ")");
-      audioCodec = AudioCodecFactory::create(wanted_codecs[i]);
+      audioCodec =
+          CodecFactory::createFrom<CodecFactory::AUDIO>(wanted_codecs[i]);
     }
     // else use the last codec in the list
     else if (!wanted_codecs.empty()) {
       LOG_DEBUG(Logger::Priority::INFO, "Audio index [", i,
                 "] exceeded codecs, using last codec (",
                 wanted_codecs[wanted_codecs.size() - 1], ")");
-      audioCodec =
-          AudioCodecFactory::create(wanted_codecs[wanted_codecs.size() - 1]);
+      audioCodec = CodecFactory::createFrom<CodecFactory::AUDIO>(
+          wanted_codecs[wanted_codecs.size() - 1]);
     }
     // else copy the codec
     else {
       LOG_DEBUG(Logger::Priority::INFO, "Audio index [", i,
                 "] marked for copy codec.");
-      audioCodec = AudioCodecFactory::create(media_audio_codec);
+      audioCodec =
+          CodecFactory::createFrom<CodecFactory::AUDIO>(media_audio_codec);
       // set bit depth
       audioCodec->setBitDepth(media->probeResult->audioStreams[i].sample_fmt);
       // set sample rate
@@ -292,6 +294,12 @@ FFmpegArgumentBuilder::generateAudioCodecs(const VectorArgument<int> &streams,
 
 std::vector<BaseSubtitleCodec *> FFmpegArgumentBuilder::generateSubtitleCodecs(
     const VectorArgument<int> &streams, ArgumentRegistry &argumentRegistry) {
+
+  // TODO: This needs reworked. I am creating another pointer instead of using
+  // the exsiting pointer. I think that maybe we make the pointers in the
+  // argument a shared pointer? Or maybe just make them store strings
+  // from the CodecFactory::getName? Not sure, but this way is wasteful.
+
   // Implementation for generating subtitle codecs
   std::vector<BaseSubtitleCodec *> subtitleCodecs;
 
@@ -317,7 +325,7 @@ std::vector<BaseSubtitleCodec *> FFmpegArgumentBuilder::generateSubtitleCodecs(
     LOG_DEBUG(Logger::Priority::INFO, "Subtitle stream", i, "is in the list.");
 
     // existing codec
-    auto ec = SubtitleCodecFactory::create(
+    auto ec = CodecFactory::createFrom<CodecFactory::SUBTITLE>(
         media->probeResult->subtitleStreams[i].codec_name);
 
     // if there are more subtitle codecs than streams
@@ -325,7 +333,8 @@ std::vector<BaseSubtitleCodec *> FFmpegArgumentBuilder::generateSubtitleCodecs(
       LOG_DEBUG(Logger::Priority::INFO, "Subtitle index [", i,
                 "] is using codec (", wanted_codecs[i], ")");
 
-      auto wc = SubtitleCodecFactory::create(wanted_codecs[i]);
+      auto wc =
+          CodecFactory::createFrom<CodecFactory::SUBTITLE>(wanted_codecs[i]);
 
       if ((!ec->isImage() && wc->isImage()) ||
           (ec->isImage() && !wc->isImage())) {
@@ -370,14 +379,16 @@ std::vector<BaseSubtitleCodec *> FFmpegArgumentBuilder::generateSubtitleCodecs(
         return subtitleCodecs;
       }
 
-      subtitleCodec = SubtitleCodecFactory::create(wc->getName());
+      subtitleCodec =
+          CodecFactory::createFrom<CodecFactory::SUBTITLE>(wc->getName());
 
     }
     // else copy the codec
     else {
       LOG_DEBUG(Logger::Priority::INFO, "Subtitle index [", i,
                 "] marked for copy codec.");
-      subtitleCodec = SubtitleCodecFactory::create(media_subtitle_codec);
+      subtitleCodec = CodecFactory::createFrom<CodecFactory::SUBTITLE>(
+          media_subtitle_codec);
     }
 
     subtitleCodec->setIndex(subtitleCodecs.size());
@@ -395,7 +406,8 @@ std::vector<BaseAttachment *> FFmpegArgumentBuilder::generateAttachments() {
 
   for (u_long i = 0; i < media->probeResult->attachmentStreams.size(); i++) {
     ProbeResultStreamAttachment att = media->probeResult->attachmentStreams[i];
-    attachments.push_back(AttachmentFactory::create(att.tags.mimetype));
+    attachments.push_back(
+        CodecFactory::createFrom<CodecFactory::ATTACHMENT>(att.tags.mimetype));
   }
 
   return attachments;
@@ -503,7 +515,7 @@ std::vector<std::string> FFmpegArgumentBuilder::build() {
     result.push_back("-c:t:" + std::to_string(att_index) + " copy");
   }
 
-  result.push_back("-c:v " + Encoders_N::definition(arguments.running_encoder));
+  result.push_back("-c:v " + arguments.running_encoder);
 
   result.push_back("-preset " + container->getVideoCodec()->getRunningPreset());
 

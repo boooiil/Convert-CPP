@@ -1,12 +1,19 @@
 
 #include "Arguments.h"
+#include "src/program/ffmpeg/codecs/CodecFactory.h"
+#include "src/program/settings/arguments/CodecArgument.h"
+#include "src/program/settings/arguments/EnumArgument.h"
+#include "src/program/settings/arguments/VectorCodecArgument.h"
+#include "src/program/settings/enums/Command_N.h"
+#include "src/program/settings/enums/Tunes_N.h"
+#include "src/utils/StringUtils.h"
 #include <memory>
 
 // acts like prepare
 Arguments::Arguments(RuntimeEnvironment &run_env,
                      const std::vector<std::string> &i_args,
                      const std::string &CWD)
-    : run_env(run_env), running_encoder(Encoders_N::HEVC),
+    : run_env(run_env), running_encoder("hevc"),
       running_hw_accel(HWAccelerators_N::NONE), CWD(CWD), i_args(i_args) {
 
   argumentRegistry
@@ -21,7 +28,7 @@ Arguments::Arguments(RuntimeEnvironment &run_env,
                "-ac", "--audiochannels", "[int,int,...]", std::vector<int>()))
       .add(
           Command_N::AUDIOCODEC,
-          std::make_unique<VectorArgument<std::string>>(
+          std::make_unique<VectorCodecArgument<CodecFactory::AUDIO>>(
               Command_N::definition(Command_N::AUDIOCODEC).getLongDescription(),
               "-aco", "--audiocodec", "[str,str,...]",
               std::vector<std::string>()))
@@ -60,9 +67,9 @@ Arguments::Arguments(RuntimeEnvironment &run_env,
                Command_N::definition(Command_N::CONSTRAIN).getLongDescription(),
                "-co", "--constrain", "", false))
       .add(Command_N::CONTAINER,
-           std::make_unique<EnumArgument<Container_N::Container>>(
+           std::make_unique<CodecArgument<CodecFactory::CONTAINER>>(
                Command_N::definition(Command_N::CONTAINER).getLongDescription(),
-               "-con", "--container", "[str]", Container_N::MKV))
+               "-con", "--container", "[str]", "mkv"))
       .add(Command_N::CRF,
            std::make_unique<IntegerArgument>(
                Command_N::definition(Command_N::CRF).getLongDescription(),
@@ -73,9 +80,9 @@ Arguments::Arguments(RuntimeEnvironment &run_env,
                    .getLongDescription(),
                "-dr", "--displayrefresh", "[int]", 1000))
       .add(Command_N::ENCODER,
-           std::make_unique<EnumArgument<Encoders_N::Encoders>>(
+           std::make_unique<CodecArgument<CodecFactory::VIDEO>>(
                Command_N::definition(Command_N::ENCODER).getLongDescription(),
-               "-e", "--encoder", "[str]", Encoders_N::HEVC))
+               "-e", "--encoder", "[str]", "hevc"))
       .add(Command_N::HARDWAREACCEL,
            std::make_unique<EnumArgument<HWAccelerators_N::HWAccelerators>>(
                Command_N::definition(Command_N::HARDWAREACCEL)
@@ -122,7 +129,7 @@ Arguments::Arguments(RuntimeEnvironment &run_env,
                Command_N::definition(Command_N::START).getLongDescription(),
                "-ss", "--start", "[hh:mm:ss]", ""))
       .add(Command_N::SUBTITLECODECS,
-           std::make_unique<VectorArgument<std::string>>(
+           std::make_unique<VectorCodecArgument<CodecFactory::SUBTITLE>>(
                Command_N::definition(Command_N::SUBTITLECODECS)
                    .getLongDescription(),
                "-sco", "--subtitlecodecs", "[str,str,...]",
@@ -155,60 +162,37 @@ std::shared_ptr<Arguments> Arguments::parse(RuntimeEnvironment &run_env,
 }
 
 void Arguments::validate() {
-  GenericArgument &encoderArg =
-      this->argumentRegistry.get_p<Command_N::ENCODER>();
-  GenericArgument &tunesArg = this->argumentRegistry.get_p<Command_N::TUNE>();
+  std::string encoder = this->argumentRegistry.get_p<Command_N::ENCODER>();
+  EnumArgument<Tunes_N::Tunes> &tune =
+      this->argumentRegistry.get_p<Command_N::TUNE>();
 
-  EnumArgument<Encoders_N::Encoders> *enumArgEncoder =
-      dynamic_cast<EnumArgument<Encoders_N::Encoders> *>(&encoderArg);
-
-  EnumArgument<Tunes_N::Tunes> *enumArgTunes =
-      dynamic_cast<EnumArgument<Tunes_N::Tunes> *>(&tunesArg);
-  if (enumArgEncoder && enumArgEncoder->get() == Encoders_N::INVALID) {
-    this->running_encoder = Encoders_N::HEVC;
-  } else {
-    this->running_encoder = enumArgEncoder->get();
+  if (encoder.empty()) {
+    this->running_encoder = "hevc";
   }
 
   if (!this->run_env.hw_cap.supportedHWAccel.empty()) {
     this->running_hw_accel = this->run_env.hw_cap.supportedHWAccel[0];
   }
 
-  switch (enumArgEncoder->get()) {
-  case Encoders_N::AV1:
-  case Encoders_N::AV1_AMF:
-  case Encoders_N::AV1_NVENC:
-  case Encoders_N::AV1_QSV:
-    enumArgTunes->set(Tunes_N::DEFAULT);
-    break;
-  default:
-    break;
+  if (encoder.starts_with("av1")) {
+    tune.set(Tunes_N::DEFAULT);
   }
 
-  LOG_DEBUG(Logger::Priority::INFO,
-            "Running Encoder:", Encoders_N::definition(this->running_encoder));
+  LOG_DEBUG(Logger::Priority::INFO, "Running Encoder:", running_encoder);
 
   LOG_DEBUG(Logger::Priority::INFO, "Running HWAccel:",
             HWAccelerators_N::definition(this->running_hw_accel));
 
   // hevc does not support film tune
   // i'm sure av1 does not as well
-  if (enumArgTunes->get() == Tunes_N::FILM) {
-    switch (enumArgEncoder->get()) {
-    case Encoders_N::HEVC:
-    case Encoders_N::HEVC_AMF:
-    case Encoders_N::HEVC_NVENC:
-    case Encoders_N::HEVC_QSV:
+  if (tune == Tunes_N::FILM) {
+    if (encoder.starts_with("hevc")) {
+      tune.set(Tunes_N::DEFAULT);
       LOG_DEBUG(Logger::Priority::INFO, "HEVC does not support film tune.");
-      enumArgTunes->set(Tunes_N::DEFAULT);
-      break;
-    default:
-      break;
     }
   }
 
-  LOG_DEBUG(Logger::Priority::INFO, "Running Tune:",
-            DefinitionRegistry::defFromEnum(enumArgTunes->get()));
+  LOG_DEBUG(Logger::Priority::INFO, "Running Tune:", tune.toString());
 }
 
 void Arguments::fromJSON(const nlohmann::json &json) {

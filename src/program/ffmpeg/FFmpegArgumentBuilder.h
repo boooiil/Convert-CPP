@@ -6,8 +6,8 @@
 #include <string>
 #include <vector>
 
-#include "audio/BaseAudioCodec.h"
-#include "container/BaseContainer.h"
+#include "codecs/audio/BaseAudioCodec.h"
+#include "codecs/container/BaseContainer.h"
 #include "src/program/registry/ArgumentRegistry.h"
 #include "src/program/settings/arguments/VectorArgument.h"
 

@@ -12,6 +12,8 @@
 #include "Media.h"
 #include "MediaProcess.h"
 #include "src/program/context/Arguments.h"
+#include "src/program/ffmpeg/codecs/CodecFactory.h"
+#include "src/program/ffmpeg/codecs/video/BaseVideoCodec.h"
 #include "src/utils/logging/Logger.h"
 
 MediaProcessConversion::MediaProcessConversion(Media *media)
@@ -47,8 +49,8 @@ void MediaProcessConversion::parse(std::string data) {
     LOG_DEBUG(
         Logger::Priority::WARNING,
         "User selected hardware encoding but no compatible device was found.");
-    LOG_DEBUG(Logger::Priority::WARNING, "Wanted encoder:",
-              Encoders_N::definition(arguments.running_encoder));
+    LOG_DEBUG(Logger::Priority::WARNING,
+              "Wanted encoder:", arguments.running_encoder);
 
     // this does not make sense to keep
     // if the user specified a hw encoder then it should be assumed that
@@ -62,7 +64,13 @@ void MediaProcessConversion::parse(std::string data) {
     //   return;
     // }
 
-    if (Encoders_N::isHardwareEncoder(arguments.running_encoder)) {
+    // TODO: not a fan of this
+    BaseVideoCodec *codec = CodecFactory::createFrom<CodecFactory::VIDEO>(
+        arguments.running_encoder);
+    bool is_hardware_encoder = codec->isHardwareEncoder();
+    delete codec;
+
+    if (is_hardware_encoder) {
       this->object->setActivity(Activity_N::FAILED_HARDWARE);
     } else {
       throw std::runtime_error(
