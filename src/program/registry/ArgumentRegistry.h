@@ -57,6 +57,7 @@ public:
   nlohmann::json toJSON(void) override;
 
 private:
+  // maps command names to command enum
   Registry<std::string, Command_N::Command> commandRegistry =
       Registry<std::string, Command_N::Command>();
 };
