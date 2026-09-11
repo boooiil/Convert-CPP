@@ -60,6 +60,13 @@ public:
       LOG_DEBUG(Logger::Priority::INFO, "Deconstructing Video Codec.");
       delete video_codec;
     }
+    if (!attachments.empty()) {
+      LOG_DEBUG(Logger::INFO, "Deconstructing attachments.");
+      for (auto codec : attachments) {
+        delete codec;
+      }
+      attachments.clear();
+    }
   };
 
   virtual const std::vector<std::string> supportedVideoCodecs() const = 0;
