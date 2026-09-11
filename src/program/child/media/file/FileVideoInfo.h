@@ -9,9 +9,9 @@ struct FileVideoInfo : JSONSerializable {
 
   float fps; /// @brief FPS of the media.
 
-  unsigned long long totalFrames; /// @brief Total frames of the media.
-  unsigned long long size;
-  unsigned long long new_size;
+  unsigned long long totalFrames = -1; /// @brief Total frames of the media.
+  unsigned long long size = -1;
+  unsigned long long new_size = -1;
 
   int width;  /// @brief Width of the media.
   int height; /// @brief Height of the media.

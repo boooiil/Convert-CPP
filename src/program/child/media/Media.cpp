@@ -170,20 +170,28 @@ void Media::buildFFmpegArguments(bool isValidate) {
 }
 
 int Media::eta() const {
-  float mediaFPS =
-      this->file.processing_info.fps > 0 ? this->file.processing_info.fps : 1;
-  auto totalFrames = this->file.video_info.totalFrames;
-  auto completedFrames = this->file.processing_info.completedFrames;
+  float processing_fps =
+      file.processing_info.fps > 0 ? this->file.processing_info.fps : 1;
+  unsigned long long total_frames =
+      this->file.video_info.totalFrames ? this->file.processing_info.fps : 1;
+  unsigned long long completed_frames =
+      this->file.processing_info.completedFrames
+          ? this->file.processing_info.fps
+          : 0;
 
-  return static_cast<int>(ceil((totalFrames - completedFrames) / mediaFPS) *
-                          1000);
+  return static_cast<int>(
+      ceil((total_frames - completed_frames) / processing_fps) * 1000);
 }
 
 int Media::percentCompleted() const {
-  auto totalFrames = static_cast<double>(this->file.video_info.totalFrames);
-  auto completedFrames = this->file.processing_info.completedFrames;
+  unsigned long long total_frames =
+      this->file.video_info.totalFrames ? this->file.processing_info.fps : 100;
+  unsigned long long completed_frames =
+      this->file.processing_info.completedFrames
+          ? this->file.processing_info.fps
+          : 1;
 
-  return static_cast<int>(std::round((completedFrames / totalFrames) * 100));
+  return static_cast<int>(std::round((completed_frames / total_frames) * 100));
 }
 
 float Media::quality() const {

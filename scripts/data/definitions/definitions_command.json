@@ -28,6 +28,15 @@
         "short_description": "Audio bitrate command.",
         "long_description": "Specifies the audio bitrate to use per stream mapping."
     },
+    "command_audiobitdepth": {
+        "name": "audiobitdepth",
+        "aliases": [
+            "command_audiobitdepth",
+            "audiobitdepth_command"
+        ],
+        "short_description": "Audio bit depth command.",
+        "long_description": "Specifies the audio bit depth to use per stream mapping."
+    },
     "command_audiochannels": {
         "name": "audiochannels",
         "aliases": [
@@ -54,6 +63,15 @@
         ],
         "short_description": "Audio streams command.",
         "long_description": "Controls or selects audio streams in the media."
+    },
+    "command_audiosamplerate": {
+        "name": "audiosamplerate",
+        "aliases": [
+            "command_audiosamplerate",
+            "audiosamplerate_command"
+        ],
+        "short_description": "Audio sample rate command.",
+        "long_description": "Controls the sample rate per audio stream."
     },
     "command_bitrate": {
         "name": "bitrate",
