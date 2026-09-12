@@ -3,6 +3,7 @@
 #include "src/program/ffmpeg/codecs/CodecFactory.h"
 #include "src/program/settings/arguments/CodecArgument.h"
 #include "src/program/settings/arguments/EnumArgument.h"
+#include "src/program/settings/arguments/StringArgument.h"
 #include "src/program/settings/arguments/VectorCodecArgument.h"
 #include "src/program/settings/enums/Command_N.h"
 #include "src/program/settings/enums/Tunes_N.h"
@@ -124,6 +125,10 @@ Arguments::Arguments(RuntimeEnvironment &run_env,
                Command_N::definition(Command_N::QUALITY).getLongDescription(),
                "-q", "--quality", "[str]",
                MediaDefinedFormat::formats.at("720p")))
+      .add(Command_N::SDR,
+           std::make_unique<StringArgument>(
+               Command_N::definition(Command_N::SDR).getLongDescription(),
+               "-sdr", "--sdr", "[hdr10|hlg]", ""))
       .add(Command_N::START,
            std::make_unique<TimeStringArgument>(
                Command_N::definition(Command_N::START).getLongDescription(),

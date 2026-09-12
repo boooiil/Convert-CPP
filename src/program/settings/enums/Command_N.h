@@ -4,11 +4,6 @@
 #include "src/program/definitions/Definition.h"
 #include "src/program/definitions/DefinitionRegistry.h"
 #include "src/program/ffmpeg/codecs/CodecFactory.h"
-#include "src/program/ffmpeg/codecs/audio/BaseAudioCodec.h"
-#include "src/program/ffmpeg/codecs/container/BaseContainer.h"
-#include "src/program/ffmpeg/codecs/subtitle/BaseSubtitleCodec.h"
-#include "src/program/ffmpeg/codecs/video/BaseVideoCodec.h"
-#include "src/program/ffmpeg/codecs/video/VideoCodecFactory.h"
 #include "src/program/settings/arguments/CodecArgument.h"
 #include "src/program/settings/arguments/EnumArgument.h"
 #include "src/program/settings/arguments/FlagArgument.h"
@@ -52,6 +47,7 @@ public:
     PARENT,          // FlagArgument
     PRESET,          // StringArgument
     QUALITY,         // QualityArgument
+    SDR,             // StringArgument
     START,           // TimeStringArgument
     SUBTITLECODECS,  // VectorArgument<std::string>
     SUBTITLESTREAMS, // VectorArgument<int>
@@ -110,6 +106,8 @@ public:
       return DefinitionRegistry::get("command_preset");
     case QUALITY:
       return DefinitionRegistry::get("command_quality");
+    case SDR:
+      return DefinitionRegistry::get("command_sdr");
     case START:
       return DefinitionRegistry::get("command_start");
     case TRIM:
@@ -226,6 +224,10 @@ template <> struct CommandValueType<Command_N::PRESET> {
 
 template <> struct CommandValueType<Command_N::QUALITY> {
   using type = Quality;
+};
+
+template <> struct CommandValueType<Command_N::SDR> {
+  using type = StringArgument;
 };
 
 template <> struct CommandValueType<Command_N::START> {
