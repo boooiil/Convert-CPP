@@ -523,32 +523,70 @@ std::vector<std::string> FFmpegArgumentBuilder::build() {
 
   // TODO: refactor to handle the differing control rate flags
   // for each codec
-  if (argumentRegistry.get_p<Command_N::BITRATE>()) {
+
+  // user-defined crf
+  int user_crf = argumentRegistry.get_p<Command_N::CRF>();
+  std::string crf_value =
+      user_crf > 0 ? std::to_string(user_crf) : std::to_string(format.crf);
+  std::string encoder_crf_value = container->getVideoCodec()->controlRateFlag();
+  std::string crf_argument = encoder_crf_value + " " + crf_value;
+
+  bool is_bitrate_limited = argumentRegistry.get_p<Command_N::BITRATE>().get();
+  bool is_bitrate_constrained =
+      argumentRegistry.get_p<Command_N::CONSTRAIN>().get();
+
+  if (is_bitrate_limited) {
     result.push_back("-b:v " + std::to_string(format.bitrate) + "M");
     result.push_back("-bufsize " + std::to_string(format.bitrate * 2) + "M");
     result.push_back("-maxrate " + std::to_string(format.max * 2) + "M");
     result.push_back("-minrate " + std::to_string(format.min * 2) + "M");
-  } else if (argumentRegistry.get_p<Command_N::CONSTRAIN>()) {
-    result.push_back(container->getVideoCodec()->controlRateFlag() + " " +
-                     std::to_string(format.crf));
+  } else if (is_bitrate_constrained) {
+    result.push_back(crf_argument);
     result.push_back("-bufsize " + std::to_string(format.bitrate * 2) + "M");
     result.push_back("-maxrate " + std::to_string(format.max * 2) + "M");
   } else {
-    result.push_back(container->getVideoCodec()->controlRateFlag() + " " +
-                     std::to_string(format.crf));
+    result.push_back(crf_argument);
   }
 
-  if (argumentRegistry.get_p<Command_N::CROP>()) {
-    result.push_back(
-        "-vf scale=" + media->getFile().video_info.convertedResolution +
-        ":flags=lanczos,crop=" + format.crop);
+  const std::string &hdr_type = argumentRegistry.get_p<Command_N::SDR>();
+  const bool &crop = argumentRegistry.get_p<Command_N::CROP>().get();
+  std::string vf_line = "";
 
+  // TODO figure a better way to handle this
+  if (hdr_type == "hdr10") {
+
+    // drop master data
+    // TODO: i dont know if this is encoder specific, but seeing as it
+    // references hevc I would assume so
+    // result.push_back("-bsf:v hevc_metadata=master_display=0:max_cll=0");
+
+    vf_line = "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap="
+              "hable:desat=0,zscale=t=bt709:m=bt709:r=tv:dither=error_"
+              "diffusion,format=yuv420p,sidedata=mode=delete:type=MASTERING_"
+              "DISPLAY_METADATA,sidedata=mode=delete:type=CONTENT_LIGHT_LEVEL,";
+
+  } else if (hdr_type == "hlg") {
+
+    // drop master data
+    // TODO: i dont know if this is encoder specific, but seeing as it
+    // references hevc I would assume so
+    // result.push_back("-bsf:v hevc_metadata=master_display=0:max_cll=0");
+    vf_line =
+        "zscale=t=linear,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,"
+        "zscale=t=bt709:m=bt709:r=tv:dither=error_diffusion,format=yuv420p,"
+        "sidedata=mode=delete:type=MASTERING_DISPLAY_METADATA,sidedata=mode="
+        "delete:type=CONTENT_LIGHT_LEVEL,";
   }
 
-  else
-    result.push_back(
-        "-vf scale=" + media->getFile().video_info.convertedResolution +
-        ":flags=lanczos");
+  if (crop) {
+    vf_line += "scale=" + media->getFile().video_info.convertedResolution +
+               ":flags=lanczos,crop=" + format.crop;
+
+  } else
+    vf_line += "scale=" + media->getFile().video_info.convertedResolution +
+               ":flags=lanczos";
+
+  result.push_back("-vf \"" + vf_line + "\"");
 
   StringArgument startBeginning = argumentRegistry.get_p<Command_N::START>();
 
