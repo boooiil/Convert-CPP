@@ -21,14 +21,26 @@ public:
 
   template <CodecFactories factory> static bool has(const std::string &codec) {
     using Factory = typename FactoryTraits<factory>::type;
+
     auto &registry = Factory::registry();
     auto keySet = registry.keySet();
     auto values = registry.values();
+
     return Factory::has(codec);
+  }
+
+  template <CodecFactories factory>
+  static bool isHardware(const std::string &codec) {
+    using Factory = typename FactoryTraits<factory>::type;
+
+    return Factory::has(codec)
+               ? Factory::getCodecRegistryMember(codec).isHardware()
+               : false;
   }
 
   template <CodecFactories factory> static std::string factory_name() {
     using Factory = typename FactoryTraits<factory>::type;
+
     return typeid(Factory).name();
   }
 

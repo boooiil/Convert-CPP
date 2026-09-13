@@ -33,6 +33,11 @@ def generate(source: str, destination: str):
         class_name: str = value['name'].upper()
         aliases = ", ".join([f'"{alias}"' for alias in value['aliases']])
 
+        if 'isHardware' not in value.keys():
+            value['isHardware'] = "false"
+        else:
+            value['isHardware'] = f"{value['isHardware']}".lower()
+
         body: str = f"""#ifndef SUBTITLE_CODEC_{class_name}_GENERATED_H
 #define SUBTITLE_CODEC_{class_name}_GENERATED_H
 
@@ -44,10 +49,20 @@ class SubtitleCodec_{class_name}_Generated : public BaseSubtitleCodec {{
  public:
     SubtitleCodec_{class_name}_Generated() : BaseSubtitleCodec() {{}};
     
-    auto getName() const -> const std::string override {{ return "{value['name']}"; }};
-    auto getDisplayName() const -> const std::string override {{ return "{value['displayName']}"; }};
+    static auto get_name_static() -> const std::string {{ return "{value['name']}"; }};
+    static auto get_display_name_static() -> const std::string {{ return "{value['displayName']}"; }};
+    static auto get_aliases_static() -> const std::set<std::string> {{ return {{{aliases}}}; }};
+    static auto is_hardware() -> const bool {{ return {value['isHardware']}; }};  
+    static auto create() -> SubtitleCodec_{class_name}_Generated* {{
+        return new SubtitleCodec_{class_name}_Generated();
+    }}
+  
+    auto getName() const -> const std::string override {{ return SubtitleCodec_{class_name}_Generated::get_name_static(); }};
+    auto getDisplayName() const -> const std::string override {{ return SubtitleCodec_{class_name}_Generated::get_display_name_static(); }};
+    auto getAliases() const -> const std::set<std::string> override {{ return SubtitleCodec_{class_name}_Generated::get_aliases_static(); }};
+    auto isHardware() const -> bool override {{ return SubtitleCodec_{class_name}_Generated::is_hardware(); }};
+
     auto getArg() const -> const std::string override {{ return "{value['arg']}"; }};
-    auto getAliases() const -> const std::set<std::string> override {{ return {{{aliases}}}; }};
     auto isImage() const -> const bool override {{ return {str(value['isImage']).lower()}; }};
 }};
 #endif // SUBTITLE_CODEC_{class_name}_GENERATED_H"""

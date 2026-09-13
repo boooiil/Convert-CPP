@@ -4,6 +4,7 @@
 #include <set>
 #include <string>
 
+// TODO: do i even need this class?
 class BaseCodec {
 public:
   virtual ~BaseCodec() = default;
@@ -14,6 +15,7 @@ public:
     return "Base Codec";
   };
   virtual auto getAliases() const -> const std::set<std::string> { return {}; };
+  virtual auto isHardware() const -> bool { return false; }
 
 private:
 };

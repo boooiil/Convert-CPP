@@ -60,11 +60,24 @@ class VideoCodec_{class_name}_Generated : public BaseVideoCodec {{
     VideoCodec_{class_name}_Generated(std::string runningPreset = "{defaults['runningPreset']}",
                      std::string runningLevel = "{defaults['runningLevel']}",
                      Tunes_N::Tunes runningTune = Tunes_N::{defaults['runningTune']}):
-                     BaseVideoCodec(runningPreset, runningLevel, runningTune, {value['isHardware']}) {{}};
+                     BaseVideoCodec(runningPreset, runningLevel, runningTune) {{}};
     
-    auto getName() const -> const std::string override {{ return "{value['name']}"; }};
-    auto getDisplayName() const -> const std::string override {{ return "{value['displayName']}"; }};
-    auto getAliases() const -> const std::set<std::string> override {{ return {{{aliases}}}; }};
+    static auto get_name_static() -> const std::string {{ return "{value['name']}"; }};
+    static auto get_display_name_static() -> const std::string {{ return "{value['displayName']}"; }};
+    static auto get_aliases_static() -> const std::set<std::string> {{ return {{{aliases}}}; }};
+    static auto is_hardware() -> const bool {{ return {value['isHardware']}; }};
+
+    static auto create() -> VideoCodec_{class_name}_Generated* {{
+        return new VideoCodec_{class_name}_Generated(
+                    "{defaults['runningPreset']}",
+                    "{defaults['runningLevel']}",
+                    Tunes_N::{defaults['runningTune']});
+    }}
+
+    auto getName() const -> const std::string override {{ return VideoCodec_{class_name}_Generated::get_name_static(); }};
+    auto getDisplayName() const -> const std::string override {{ return VideoCodec_{class_name}_Generated::get_display_name_static(); }};
+    auto getAliases() const -> const std::set<std::string> override {{ return VideoCodec_{class_name}_Generated::get_aliases_static(); }};
+    auto isHardware() const -> bool override {{ return VideoCodec_{class_name}_Generated::is_hardware(); }};
     
     auto controlRateFlag() const -> const std::string override {{ return "{value['controlRateFlag']}"; }};
     auto supportedPresets() const -> const std::vector<std::string> override {{ return {{{supportedPresets}}}; }};

@@ -11,9 +11,9 @@
 class BaseVideoCodec : public BaseCodec {
 public:
   BaseVideoCodec(std::string runningPreset, std::string runningLevel,
-                 Tunes_N::Tunes runningTune, bool isHardware)
+                 Tunes_N::Tunes runningTune)
       : runningPreset(runningPreset), runningLevel(runningLevel),
-        runningTune(runningTune), isHardware(isHardware) {};
+        runningTune(runningTune) {};
   virtual ~BaseVideoCodec() {}
 
   /**
@@ -24,14 +24,11 @@ public:
   virtual auto getType() const -> const Encoders_N::Encoders {
     return Encoders_N::INVALID;
   };
-  auto getName() const -> const std::string override {
+  virtual auto getName() const -> const std::string override {
     return "BaseVideoCodec";
   };
-  auto getDisplayName() const -> const std::string override {
+  virtual auto getDisplayName() const -> const std::string override {
     return "Base Video Codec";
-  };
-  auto getAliases() const -> const std::set<std::string> override {
-    return {};
   };
 
   /**
@@ -87,8 +84,6 @@ public:
     this->runningTune = getTune(tune);
   };
 
-  bool isHardwareEncoder() { return this->isHardware; }
-
 private:
   template <typename T, typename C>
   auto getParam(const T &search, const std::vector<T> (C::*provider)() const,
@@ -106,7 +101,6 @@ private:
   std::string runningPreset;
   std::string runningLevel;
   Tunes_N::Tunes runningTune;
-  bool isHardware;
 };
 
 #endif // BASE_VIDEO_CODEC_H

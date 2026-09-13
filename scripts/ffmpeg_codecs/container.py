@@ -43,6 +43,11 @@ def generate(source: str, destination: str):
         supportedVideoCodecs = ", ".join([f'"{codec}"' for codec in value['supportedVideoCodecs']])
         supportedAttachments = ", ".join([f'"{codec}"' for codec in value['supportedAttachments']])
 
+        if 'isHardware' not in value.keys():
+            value['isHardware'] = "false"
+        else:
+            value['isHardware'] = f"{value['isHardware']}".lower()
+
         body: str = f"""#ifndef CONTAINER_{class_name}_GENERATED_H
 #define CONTAINER_{class_name}_GENERATED_H
 
@@ -53,18 +58,20 @@ def generate(source: str, destination: str):
 class Container_{class_name}_Generated : public BaseContainer {{
 public:
 
-    auto getName() const -> const std::string override {{
-        return "{value['name']}";
+    static auto get_name_static() -> const std::string {{ return "{value['name']}"; }};
+    static auto get_display_name_static() -> const std::string {{ return "{value['displayName']}"; }};
+    static auto get_aliases_static() -> const std::set<std::string> {{ return {{{aliases}}}; }};
+    static auto is_hardware() -> const bool {{ return {value['isHardware']}; }};
+
+    static auto create() -> Container_{class_name}_Generated* {{
+        return new Container_{class_name}_Generated();
     }}
 
-    auto getDisplayName() const -> const std::string override {{
-        return "{value['displayName']}";
-    }}
-
-    auto getAliases() const -> const std::set<std::string> override {{
-        return {{{aliases}}};
-    }}
-
+    auto getName() const -> const std::string override {{ return Container_{class_name}_Generated::get_name_static(); }};
+    auto getDisplayName() const -> const std::string override {{ return Container_{class_name}_Generated::get_display_name_static(); }};
+    auto getAliases() const -> const std::set<std::string> override {{ return Container_{class_name}_Generated::get_aliases_static(); }};
+    auto isHardware() const -> bool override {{ return Container_{class_name}_Generated::is_hardware(); }};
+   
     auto supportedAudioCodecs() const -> const std::vector<std::string> override {{
         return {{{supportedAudioCodecs}}};
     }}

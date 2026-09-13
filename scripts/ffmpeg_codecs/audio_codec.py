@@ -44,6 +44,11 @@ def generate(source: str, destination: str) :
         supportedSampleRates = j.join([str(n) for n in value['supportedSampleRates']])
         supportedBitDepths = j.join([f'"{n}"' for n in value['supportedBitDepths']])
 
+        if 'isHardware' not in value.keys():
+            value['isHardware'] = "false"
+        else:
+            value['isHardware'] = f"{value['isHardware']}".lower()
+
         body: str = f"""#ifndef AUDIO_CODEC_{class_name}_GENERATED_H
 #define AUDIO_CODEC_{class_name}_GENERATED_H
 
@@ -59,10 +64,22 @@ class AudioCodec_{class_name}_Generated : public BaseAudioCodec {{
                  std::string bitDepth = "{defaults['bitDepth']}"):
                  BaseAudioCodec(channel, sampleRate, bitDepth) {{}};
 
-  auto getName() const -> const std::string override {{ return "{value['name']}"; }};
-  auto getDisplayName() const -> const std::string override {{ return "{value['displayName']}"; }};
-  auto getAliases() const -> const std::set<std::string> override {{ return {{{aliases}}}; }};
+  static auto get_name_static() -> const std::string {{ return "{value['name']}"; }};
+  static auto get_display_name_static() -> const std::string {{ return "{value['displayName']}"; }};
+  static auto get_aliases_static() -> const std::set<std::string> {{ return {{{aliases}}}; }};
+  static auto is_hardware() -> const bool {{ return {value['isHardware']}; }};  
+  static auto create() -> AudioCodec_{class_name}_Generated* {{
+      return new AudioCodec_{class_name}_Generated(
+                  {defaults['channel']},
+                  {defaults['sampleRate']},
+                  "{defaults['bitDepth']}");
+  }}
 
+  auto getName() const -> const std::string override {{ return AudioCodec_{class_name}_Generated::get_name_static(); }};
+  auto getDisplayName() const -> const std::string override {{ return AudioCodec_{class_name}_Generated::get_display_name_static(); }};
+  auto getAliases() const -> const std::set<std::string> override {{ return AudioCodec_{class_name}_Generated::get_aliases_static(); }};
+  auto isHardware() const -> bool override {{ return AudioCodec_{class_name}_Generated::is_hardware(); }};
+   
   auto supportedChannels() const -> const std::vector<int> override {{ return {{{supportedChannels}}}; }};
   auto supportedSampleRates() const -> const std::vector<int> override {{ return {{{supportedSampleRates}}}; }};
   auto supportedBitDepths() const -> const std::vector<std::string> override {{ return {{{supportedBitDepths}}}; }};
