@@ -173,6 +173,8 @@ void Arguments::validate() {
 
   if (encoder.empty()) {
     this->running_encoder = "hevc";
+  } else {
+    this->running_encoder = encoder;
   }
 
   if (!this->run_env.hw_cap.supportedHWAccel.empty()) {
