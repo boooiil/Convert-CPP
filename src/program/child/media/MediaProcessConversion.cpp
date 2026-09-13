@@ -63,11 +63,8 @@ void MediaProcessConversion::parse(std::string data) {
     //   return;
     // }
 
-    // TODO: not a fan of this
-    BaseVideoCodec *codec = CodecFactory::createFrom<CodecFactory::VIDEO>(
+    bool is_hardware_encoder = CodecFactory::isHardware<CodecFactory::VIDEO>(
         arguments.running_encoder);
-    bool is_hardware_encoder = codec->isHardwareEncoder();
-    delete codec;
 
     if (is_hardware_encoder) {
       this->object->setActivity(Activity_N::FAILED_HARDWARE_ENCODE);

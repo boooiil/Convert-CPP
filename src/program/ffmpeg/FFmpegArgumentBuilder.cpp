@@ -425,6 +425,8 @@ std::vector<std::string> FFmpegArgumentBuilder::build() {
          media->probeResult->audioStreams.size());
 
   if (container->getAudioCodecs().size() <= 0) {
+    Logger::log(Logger::ERROR, "No audio streams were in the container. Did "
+                               "you specify -as with invalid mapping?");
     term();
     return {};
   }

@@ -184,14 +184,20 @@ int Media::eta() const {
 }
 
 int Media::percentCompleted() const {
-  unsigned long long total_frames =
-      this->file.video_info.totalFrames ? this->file.processing_info.fps : 100;
+  unsigned long long total_frames = this->file.video_info.totalFrames > 0
+                                        ? this->file.video_info.totalFrames
+                                        : 100;
   unsigned long long completed_frames =
-      this->file.processing_info.completedFrames
-          ? this->file.processing_info.fps
+      this->file.processing_info.completedFrames > 0
+          ? this->file.processing_info.completedFrames
           : 1;
 
-  return static_cast<int>(std::round((completed_frames / total_frames) * 100));
+  auto cf_d_tf = static_cast<float>(completed_frames) / total_frames;
+  auto cftf_pc = cf_d_tf * 100;
+  auto cftf_round = std::round(cftf_pc);
+  auto final = static_cast<int>(cftf_round);
+
+  return final;
 }
 
 float Media::quality() const {
@@ -219,11 +225,8 @@ std::string Media::convertingLine() const {
   std::string accel_letter =
       HWAccelerators_N::getLetter(this->arguments.running_hw_accel);
 
-  // TODO: dont like this
-  BaseVideoCodec *codec = CodecFactory::createFrom<CodecFactory::VIDEO>(
+  bool is_hardware_encoder = CodecFactory::isHardware<CodecFactory::VIDEO>(
       this->arguments.running_encoder);
-  bool is_hardware_encoder = codec->isHardwareEncoder();
-  delete codec;
 
   std::string encoder_letter =
       is_hardware_encoder ? LogColor::fgWhite("S") : LogColor::fgGreen("H");
