@@ -14,7 +14,7 @@ public:
     return codec_registry.has(key);
   }
   static auto getCodecRegistryMember(const std::string &name)
-      -> CodecRegistryMember {
+      -> const CodecRegistryMember & {
     return codec_registry.get(name);
   }
 
