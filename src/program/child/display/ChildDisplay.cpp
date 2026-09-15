@@ -11,6 +11,8 @@
 #include "src/program/child/media/Media.h"
 #include "src/program/context/Arguments.h"
 #include "src/program/definitions/DefinitionRegistry.h"
+#include "src/program/ffmpeg/codecs/CodecFactory.h"
+#include "src/program/ffmpeg/codecs/CodecRegistryMember.h"
 #include "src/program/ffmpeg/probe/ProbeResultStreamAudio.h"
 #include "src/program/ffmpeg/probe/ProbeResultStreamSubtitle.h"
 #include "src/program/ffmpeg/probe/ProbeResultStreamVideo.h"
@@ -48,8 +50,11 @@ void ChildDisplay::print(JSONSerializableRunner &ticker) {
       "TIME", TimeUtils::dateFormat(TimeUtils::getEpoch()), LogColor::fgGray,
       LogColor::fgCyan, LogColor::fgWhite);
 
-  std::string encoder = StringUtils::bracket(
-      "TARGET ENC", argumentRegistry.get_p<Command_N::ENCODER>());
+  const CodecRegistryMember &CRM = CodecFactory::get<CodecFactory::VIDEO>(
+      argumentRegistry.get_p<Command_N::ENCODER>());
+
+  std::string encoder =
+      StringUtils::bracket("TARGET ENC", CRM.get_display_name_static());
 
   std::string resolution = StringUtils::bracket(
       "RES", argumentRegistry.get_p<Command_N::QUALITY>().get().name);
