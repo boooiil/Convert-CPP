@@ -35,20 +35,10 @@
             "webvtt"
         ],
         "supportedVideoCodecs": [
-            "libsvtav1",
-            "libvpx-vp9",
+            "vp9",
             "av1",
-            "av1_amf",
-            "av1_nvenc",
-            "av1_qsv",
             "h264",
-            "h264_amf",
-            "h264_nvenc",
-            "h264_qsv",
-            "hevc",
-            "hevc_amf",
-            "hevc_nvenc",
-            "hevc_qsv"
+            "hevc"
         ],
         "supportedAttachments": [
             "application/x-truetype-font",
@@ -93,13 +83,7 @@
         ],
         "supportedVideoCodecs": [
             "h264",
-            "h264_nvenc",
-            "h264_amf",
-            "h264_qsv",
-            "hevc",
-            "hevc_amf",
-            "hevc_nvenc",
-            "hevc_qsv"
+            "hevc"
         ],
         "supportedAttachments": []
     }

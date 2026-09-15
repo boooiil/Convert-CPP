@@ -38,6 +38,9 @@ def generate(source: str, destination: str):
         else:
             value['isHardware'] = f"{value['isHardware']}".lower()
 
+        if 'commonName' not in value.keys():
+            value['commonName'] = value['name']
+
         body: str = f"""#ifndef SUBTITLE_CODEC_{class_name}_GENERATED_H
 #define SUBTITLE_CODEC_{class_name}_GENERATED_H
 
@@ -56,11 +59,13 @@ class SubtitleCodec_{class_name}_Generated : public BaseSubtitleCodec {{
     static auto create() -> SubtitleCodec_{class_name}_Generated* {{
         return new SubtitleCodec_{class_name}_Generated();
     }}
+    static auto get_common_name_static() -> const std::string {{ return "{value['commonName']}"; }};
   
     auto getName() const -> const std::string override {{ return SubtitleCodec_{class_name}_Generated::get_name_static(); }};
     auto getDisplayName() const -> const std::string override {{ return SubtitleCodec_{class_name}_Generated::get_display_name_static(); }};
     auto getAliases() const -> const std::set<std::string> override {{ return SubtitleCodec_{class_name}_Generated::get_aliases_static(); }};
     auto isHardware() const -> bool override {{ return SubtitleCodec_{class_name}_Generated::is_hardware(); }};
+    auto getCommonName() const -> const std::string override {{ return SubtitleCodec_{class_name}_Generated::get_common_name_static(); }};
 
     auto getArg() const -> const std::string override {{ return "{value['arg']}"; }};
     auto isImage() const -> const bool override {{ return {str(value['isImage']).lower()}; }};

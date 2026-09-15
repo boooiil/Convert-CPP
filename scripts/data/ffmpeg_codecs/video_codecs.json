@@ -7,6 +7,7 @@
         },
         "name": "av1_amf",
         "displayName": "av1_amf",
+        "commonName": "av1",
         "isHardware": true,
         "aliases": [
             "av1_amf",
@@ -50,6 +51,7 @@
         },
         "name": "av1_nvenc",
         "displayName": "av1_nvenc",
+        "commonName": "av1",
         "isHardware": true,
         "aliases": [
             "av1_nvenc",
@@ -92,6 +94,7 @@
         },
         "name": "av1_qsv",
         "displayName": "av1_qsv",
+        "commonName": "av1",
         "isHardware": true,
         "aliases": [
             "av1_qsv",
@@ -134,6 +137,7 @@
         },
         "name": "av1",
         "displayName": "av1",
+        "commonName": "av1",
         "aliases": [
             "av1",
             "av1_main",
@@ -172,6 +176,7 @@
         },
         "name": "h264_amf",
         "displayName": "h264_amf",
+        "commonName": "h264",
         "isHardware": true,
         "aliases": [
             "h264_amf",
@@ -215,6 +220,7 @@
         },
         "name": "h264_nvenc",
         "displayName": "h264_nvenc",
+        "commonName": "h264",
         "isHardware": true,
         "aliases": [
             "h264_nvenc",
@@ -264,6 +270,7 @@
         },
         "name": "h264_qsv",
         "displayName": "h264_qsv",
+        "commonName": "h264",
         "isHardware": true,
         "aliases": [
             "h264_qsv",
@@ -313,6 +320,7 @@
         },
         "name": "h264",
         "displayName": "h264",
+        "commonName": "h264",
         "aliases": [
             "h264",
             "avc",
@@ -369,6 +377,7 @@
         },
         "name": "hevc_amf",
         "displayName": "hevc_amf",
+        "commonName": "hevc",
         "isHardware": true,
         "aliases": [
             "hevc_amf",
@@ -411,6 +420,7 @@
         },
         "name": "hevc_nvenc",
         "displayName": "hevc_nvenc",
+        "commonName": "hevc",
         "isHardware": true,
         "aliases": [
             "hevc_nvenc",
@@ -460,6 +470,7 @@
         },
         "name": "hevc_qsv",
         "displayName": "hevc_qsv",
+        "commonName": "hevc",
         "isHardware": true,
         "aliases": [
             "hevc_qsv",
@@ -509,6 +520,7 @@
         },
         "name": "hevc",
         "displayName": "hevc",
+        "commonName": "hevc",
         "aliases": [
             "hevc",
             "h265"
@@ -562,6 +574,7 @@
         },
         "name": "vp9",
         "displayName": "vp9",
+        "commonName": "vp9",
         "aliases": [
             "vp9",
             "libvpx-vp9"
@@ -602,6 +615,7 @@
         },
         "name": "libaom-av1",
         "displayName": "av1 (libaom)",
+        "commonName": "av1",
         "aliases": [
             "libaomav1",
             "libaom-av1",
@@ -643,6 +657,7 @@
         },
         "name": "libsvtav1",
         "displayName": "av1 (libsvt)",
+        "commonName": "av1",
         "aliases": [
             "av1",
             "libsvt-av1",

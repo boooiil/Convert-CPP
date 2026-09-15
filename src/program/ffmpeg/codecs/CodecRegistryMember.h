@@ -10,6 +10,7 @@ struct CodecRegistryMember {
   std::function<bool()> isHardware;
   std::function<BaseCodec *()> create;
   std::function<const std::string()> get_name_static;
+  std::function<const std::string()> get_common_name_static;
   std::function<const std::string()> get_display_name_static;
   std::function<const std::set<std::string>()> get_aliases_static;
 };

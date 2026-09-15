@@ -17,6 +17,9 @@ public:
   auto getAliases() const -> const std::set<std::string> override {
     return {};
   };
+  auto getCommonName() const -> const std::string override {
+    return "BaseVideoCodec";
+  }
 
   virtual auto getArg() const -> const std::string { return ""; };
   virtual auto isImage() const -> const bool { return false; };

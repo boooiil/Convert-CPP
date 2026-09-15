@@ -11,6 +11,9 @@ public:
   BaseCodec() = default;
 
   virtual auto getName() const -> const std::string { return "BaseCodec"; };
+  virtual auto getCommonName() const -> const std::string {
+    return "BaseCodec";
+  };
   virtual auto getDisplayName() const -> const std::string {
     return "Base Codec";
   };

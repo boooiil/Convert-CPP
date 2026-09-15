@@ -39,6 +39,9 @@ def generate(source: str, destination: str) :
         else:
             value['isHardware'] = f"{value['isHardware']}".lower()
 
+        if 'commonName' not in value.keys():
+            value['commonName'] = value['name']
+
         body: str = f"""#ifndef ATTACHMENT_{class_name}_GENERATED_H
 #define ATTACHMENT_{class_name}_GENERATED_H
 
@@ -55,15 +58,17 @@ class Attachment_{class_name}_Generated : public BaseAttachment {{
   static auto get_display_name_static() -> const std::string {{ return "{value['displayName']}"; }};
   static auto get_aliases_static() -> const std::set<std::string> {{ return {{{aliases}}}; }};
   static auto is_hardware() -> const bool {{ return {value['isHardware']}; }};  
-  
   static auto create() -> Attachment_{class_name}_Generated* {{
       return new Attachment_{class_name}_Generated();
   }}
+    static auto get_common_name_static() -> const std::string {{ return "{value['commonName']}"; }};
 
   auto getName() const -> const std::string override {{ return Attachment_{class_name}_Generated::get_name_static(); }};
   auto getDisplayName() const -> const std::string override {{ return Attachment_{class_name}_Generated::get_display_name_static(); }};
   auto getAliases() const -> const std::set<std::string> override {{ return Attachment_{class_name}_Generated::get_aliases_static(); }};
   auto isHardware() const -> bool override {{ return Attachment_{class_name}_Generated::is_hardware(); }};
+    auto getCommonName() const -> const std::string override {{ return Attachment_{class_name}_Generated::get_common_name_static(); }};
+
     
 }};
 

@@ -22,6 +22,10 @@ public:
   auto getAliases() const -> const std::set<std::string> override {
     return {};
   };
+  auto getCommonName() const -> const std::string override {
+    return "BaseAudioCodec";
+  }
+
   virtual auto supportedChannels() const -> const std::vector<int> = 0;
   virtual auto fallbackChannel() const -> const int = 0;
 

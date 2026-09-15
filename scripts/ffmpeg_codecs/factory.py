@@ -28,8 +28,9 @@ def generate(
         {class_prefix}_{class_name}_Generated::is_hardware,
         {class_prefix}_{class_name}_Generated::create,
         {class_prefix}_{class_name}_Generated::get_name_static,
+        {class_prefix}_{class_name}_Generated::get_common_name_static,
         {class_prefix}_{class_name}_Generated::get_display_name_static,
-        {class_prefix}_{class_name}_Generated::get_aliases_static
+        {class_prefix}_{class_name}_Generated::get_aliases_static,
       }}));
   }}
 """

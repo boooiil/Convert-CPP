@@ -11,8 +11,9 @@ class VideoCodec(TypedDict):
     defaults: VideoCodecDefaults
     name: str
     displayName: str
+    commonName: str
     controlRateFlag: str
-    isHardware: str
+    isHardware: bool
     aliases: List[str]
     supportedPresets: List[str]
     supportedLevels: List[str]
@@ -47,6 +48,9 @@ def generate(source: str, destination: str):
         else:
             value['isHardware'] = f"{value['isHardware']}".lower()
 
+        if 'commonName' not in value.keys():
+            value['commonName'] = value['name']
+
         body: str = f"""#ifndef VIDEO_CODEC_{class_name}_GENERATED_H
 #define VIDEO_CODEC_{class_name}_GENERATED_H
 
@@ -66,18 +70,19 @@ class VideoCodec_{class_name}_Generated : public BaseVideoCodec {{
     static auto get_display_name_static() -> const std::string {{ return "{value['displayName']}"; }};
     static auto get_aliases_static() -> const std::set<std::string> {{ return {{{aliases}}}; }};
     static auto is_hardware() -> const bool {{ return {value['isHardware']}; }};
-
     static auto create() -> VideoCodec_{class_name}_Generated* {{
         return new VideoCodec_{class_name}_Generated(
                     "{defaults['runningPreset']}",
                     "{defaults['runningLevel']}",
                     Tunes_N::{defaults['runningTune']});
     }}
+    static auto get_common_name_static() -> const std::string {{ return "{value['commonName']}"; }};
 
     auto getName() const -> const std::string override {{ return VideoCodec_{class_name}_Generated::get_name_static(); }};
     auto getDisplayName() const -> const std::string override {{ return VideoCodec_{class_name}_Generated::get_display_name_static(); }};
     auto getAliases() const -> const std::set<std::string> override {{ return VideoCodec_{class_name}_Generated::get_aliases_static(); }};
     auto isHardware() const -> bool override {{ return VideoCodec_{class_name}_Generated::is_hardware(); }};
+    auto getCommonName() const -> const std::string override {{ return VideoCodec_{class_name}_Generated::get_common_name_static(); }};
     
     auto controlRateFlag() const -> const std::string override {{ return "{value['controlRateFlag']}"; }};
     auto supportedPresets() const -> const std::vector<std::string> override {{ return {{{supportedPresets}}}; }};

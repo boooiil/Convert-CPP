@@ -49,6 +49,9 @@ def generate(source: str, destination: str) :
         else:
             value['isHardware'] = f"{value['isHardware']}".lower()
 
+        if 'commonName' not in value.keys():
+            value['commonName'] = value['name']
+
         body: str = f"""#ifndef AUDIO_CODEC_{class_name}_GENERATED_H
 #define AUDIO_CODEC_{class_name}_GENERATED_H
 
@@ -74,11 +77,13 @@ class AudioCodec_{class_name}_Generated : public BaseAudioCodec {{
                   {defaults['sampleRate']},
                   "{defaults['bitDepth']}");
   }}
+    static auto get_common_name_static() -> const std::string {{ return "{value['commonName']}"; }};
 
   auto getName() const -> const std::string override {{ return AudioCodec_{class_name}_Generated::get_name_static(); }};
   auto getDisplayName() const -> const std::string override {{ return AudioCodec_{class_name}_Generated::get_display_name_static(); }};
   auto getAliases() const -> const std::set<std::string> override {{ return AudioCodec_{class_name}_Generated::get_aliases_static(); }};
   auto isHardware() const -> bool override {{ return AudioCodec_{class_name}_Generated::is_hardware(); }};
+    auto getCommonName() const -> const std::string override {{ return AudioCodec_{class_name}_Generated::get_common_name_static(); }};
    
   auto supportedChannels() const -> const std::vector<int> override {{ return {{{supportedChannels}}}; }};
   auto supportedSampleRates() const -> const std::vector<int> override {{ return {{{supportedSampleRates}}}; }};

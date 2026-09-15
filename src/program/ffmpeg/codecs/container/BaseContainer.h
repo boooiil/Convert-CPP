@@ -1,7 +1,6 @@
 #ifndef BASE_CONTAINER_H
 #define BASE_CONTAINER_H
 
-#include <set>
 #include <stdexcept>
 #include <string>
 #include <sys/types.h>
@@ -69,6 +68,10 @@ public:
     }
   };
 
+  auto getCommonName() const -> const std::string override {
+    return "BaseContainer";
+  }
+
   virtual const std::vector<std::string> supportedVideoCodecs() const = 0;
   virtual const std::string fallbackVideoCodec() const = 0;
 
@@ -103,13 +106,13 @@ public:
       return;
     }
 
-    std::string wanted_type = _video_codec->getName();
+    std::string wanted_type = _video_codec->getCommonName();
     std::string validated = getVideoCodec(wanted_type);
 
     // throw on invalid video codec
     if (validated != wanted_type) {
       LOG_DEBUG(Logger::Priority::INFO, "Invalid video codec for container",
-                this->getName(), _video_codec->getName());
+                this->getName(), _video_codec->getName(), "aka", _video_codec->getDisplayName(), "aka", video_codec->getCommonName());
       throw std::runtime_error("Invalid video codec: " +
                                _video_codec->getName());
     }

@@ -19,6 +19,9 @@ public:
   auto getAliases() const -> const std::set<std::string> override {
     return {};
   };
+  auto getCommonName() const -> const std::string override {
+    return "BaseAttachment";
+  }
 
   void setIndex(const int &idx) { this->index = idx; }
   const int getIndex() const { return this->index; }

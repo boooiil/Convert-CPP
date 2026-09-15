@@ -1,7 +1,6 @@
 #ifndef BASE_VIDEO_CODEC_H
 #define BASE_VIDEO_CODEC_H
 
-#include <set>
 #include <vector>
 
 #include "src/program/ffmpeg/codecs/BaseCodec.h"
@@ -24,12 +23,15 @@ public:
   virtual auto getType() const -> const Encoders_N::Encoders {
     return Encoders_N::INVALID;
   };
-  virtual auto getName() const -> const std::string override {
+  auto getName() const -> const std::string override {
     return "BaseVideoCodec";
   };
-  virtual auto getDisplayName() const -> const std::string override {
+  auto getDisplayName() const -> const std::string override {
     return "Base Video Codec";
   };
+  auto getCommonName() const -> const std::string override {
+    return "BaseVideoCodec";
+  }
 
   /**
    * @brief The control rate flag used by this codec.
