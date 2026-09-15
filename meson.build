@@ -18,6 +18,8 @@ stduuid_dep = dependency(
 # Add the src directory (where the main build configuration is done)
 subdir('src')
 
+add_project_arguments('-fdiagnostics-absolute-paths', language: 'cpp')
+
 # Define the output executable and install it in the root directory
 executable(
     'convert',
