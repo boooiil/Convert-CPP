@@ -30,12 +30,12 @@ linux_validate_meson:
 
 linux_validate_meson_builddir:
 	@if [ ! -d "build-debug" ]; then \
-		meson setup build-debug --buildtype debug; \
+		CC=clang CXX=clang++ meson setup build-debug --buildtype debug; \
 	else \
 		echo "Build directory 'build-debug' exists."; \
 	fi
 	@if [ ! -d "build-release" ]; then \
-		meson setup build-release --buildtype release; \
+		CC=clang CXX=clang++ meson setup build-release --buildtype release; \
 	else \
 		echo "Build directory 'build-release' exists."; \
 	fi
