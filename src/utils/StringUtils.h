@@ -166,6 +166,8 @@ public:
    * @return false
    */
   static bool contains(const std::string &str, const std::string &pattern);
+
+  static bool contains(const std::string &str, const std::regex &regex);
 };
 
 #endif // !STRING_UTILS

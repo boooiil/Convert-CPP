@@ -49,9 +49,7 @@ auto StringUtils::toLowerCase(std::string str) -> std::string {
   for (char &c : str) {
     if (c >= 65 && c <= 90) {
       c = static_cast<char>(c + x);
-    } else {
-      c = c;
-    };
+    }
   }
 
   return str;
@@ -73,4 +71,9 @@ auto StringUtils::toUpperCase(std::string str) -> std::string {
 auto StringUtils::contains(const std::string &str, const std::string &pattern)
     -> bool {
   return str.find(pattern) != std::string::npos;
+}
+
+auto StringUtils::contains(const std::string &str, const std::regex &regex)
+    -> bool {
+  return std::regex_search(str, regex);
 }
