@@ -18,6 +18,7 @@
 #include "src/program/settings/enums/Command_N.h"
 #include "src/program/settings/enums/HWAccelerators_N.h"
 #include "src/utils/ListUtils.h"
+#include "src/utils/StringUtils.h"
 #include "src/utils/logging/LogColor.h"
 #include "src/utils/logging/Logger.h"
 #include <cassert>
@@ -562,10 +563,11 @@ std::vector<std::string> FFmpegArgumentBuilder::build() {
     // references hevc I would assume so
     // result.push_back("-bsf:v hevc_metadata=master_display=0:max_cll=0");
 
-    vf_line = "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap="
-              "hable:desat=0,zscale=t=bt709:m=bt709:r=tv:dither=error_"
-              "diffusion,format=yuv420p,sidedata=mode=delete:type=MASTERING_"
-              "DISPLAY_METADATA,sidedata=mode=delete:type=CONTENT_LIGHT_LEVEL,";
+    vf_line =
+        "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap="
+        "hable:desat=0,zscale=t=bt709:m=bt709:r=tv:dither=error_"
+        "diffusion,format=yuv420p10le,sidedata=mode=delete:type=MASTERING_"
+        "DISPLAY_METADATA,sidedata=mode=delete:type=CONTENT_LIGHT_LEVEL,";
 
   } else if (hdr_type == "hlg") {
 
@@ -575,9 +577,26 @@ std::vector<std::string> FFmpegArgumentBuilder::build() {
     // result.push_back("-bsf:v hevc_metadata=master_display=0:max_cll=0");
     vf_line =
         "zscale=t=linear,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,"
-        "zscale=t=bt709:m=bt709:r=tv:dither=error_diffusion,format=yuv420p,"
+        "zscale=t=bt709:m=bt709:r=tv:dither=error_diffusion,format=yuv420p10le,"
         "sidedata=mode=delete:type=MASTERING_DISPLAY_METADATA,sidedata=mode="
         "delete:type=CONTENT_LIGHT_LEVEL,";
+  } else {
+    // TODO: determine pix_fmt somwewhere else
+    // maybe store it in the encoder as
+    // pix_fmt_8bit "..."
+    // pix_fmt_10bit "..."
+    if (StringUtils::contains(arguments.running_encoder,
+                              std::regex("av1|hevc|265"))) {
+      result.push_back("-pix_fmt yuv420p10le");
+    } else if (StringUtils::contains(arguments.running_encoder,
+                                     std::regex("vp9"))) {
+      result.push_back("-profile:v 2");
+      result.push_back("-pix_fmt yuv420p10le");
+    } else if (StringUtils::contains(arguments.running_encoder,
+                                     std::regex("264"))) {
+      result.push_back("-profile:v high10");
+      result.push_back("-pix_fmt yuv420p10le");
+    }
   }
 
   if (crop) {
