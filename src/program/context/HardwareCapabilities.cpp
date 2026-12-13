@@ -1,4 +1,6 @@
 
+#include "src/program/ffmpeg/codecs/CodecFactory.h"
+#include "src/program/ffmpeg/codecs/CodecRegistryMember.h"
 #ifdef _WIN32
 #include <direct.h>
 #define GetCurrentDir _getcwd
@@ -99,21 +101,28 @@ const HardwareCapabilities HardwareCapabilities::detect() {
 
   if (ListUtils::contains(hw_cap.GPU_Providers, GPUProviders_N::NVIDIA)) {
     // set encoders
-    hw_cap.supportedEncoders.push_back(Encoders_N::AV1_NVENC);
-    hw_cap.supportedEncoders.push_back(Encoders_N::H264_NVENC);
-    hw_cap.supportedEncoders.push_back(Encoders_N::HEVC_NVENC);
+    hw_cap.supportedEncoders.push_back(
+        CodecFactory::get<CodecFactory::VIDEO>("av1_nvenc"));
+    hw_cap.supportedEncoders.push_back(
+        CodecFactory::get<CodecFactory::VIDEO>("h264_nvenc"));
+    hw_cap.supportedEncoders.push_back(
+        CodecFactory::get<CodecFactory::VIDEO>("hevc_nvenc"));
     // set decoders
     // supportedDecoders.push_back(Decoders::AV1_CUVID);
     // supportedDecoders.push_back(Decoders::H264_CUVID);
     // supportedDecoders.push_back(Decoders::HEVC_CUVID);
     // set hw accel
     hw_cap.supportedHWAccel.push_back(HWAccelerators_N::NVIDIA);
+    LOG_DEBUG(Logger::INFO, "Added NVIDIA codecs.");
   }
   if (ListUtils::contains(hw_cap.GPU_Providers, GPUProviders_N::INTEL)) {
     // set encoders
-    hw_cap.supportedEncoders.push_back(Encoders_N::AV1_QSV);
-    hw_cap.supportedEncoders.push_back(Encoders_N::H264_QSV);
-    hw_cap.supportedEncoders.push_back(Encoders_N::HEVC_QSV);
+    hw_cap.supportedEncoders.push_back(
+        CodecFactory::get<CodecFactory::VIDEO>("av1_qsv"));
+    hw_cap.supportedEncoders.push_back(
+        CodecFactory::get<CodecFactory::VIDEO>("h264_qsv"));
+    hw_cap.supportedEncoders.push_back(
+        CodecFactory::get<CodecFactory::VIDEO>("hevc_qsv"));
     // set decoders
     // supportedDecoders.push_back(Decoders::AV1_QSV);
     // supportedDecoders.push_back(Decoders::H264_QSV);
@@ -123,21 +132,27 @@ const HardwareCapabilities HardwareCapabilities::detect() {
   }
   if (ListUtils::contains(hw_cap.GPU_Providers, GPUProviders_N::AMD)) {
     // set encoders
-    hw_cap.supportedEncoders.push_back(Encoders_N::AV1_AMF);
-    hw_cap.supportedEncoders.push_back(Encoders_N::H264_AMF);
-    hw_cap.supportedEncoders.push_back(Encoders_N::HEVC_AMF);
+    hw_cap.supportedEncoders.push_back(
+        CodecFactory::get<CodecFactory::VIDEO>("av1_avf"));
+    hw_cap.supportedEncoders.push_back(
+        CodecFactory::get<CodecFactory::VIDEO>("h264_avf"));
+    hw_cap.supportedEncoders.push_back(
+        CodecFactory::get<CodecFactory::VIDEO>("hevc_avf"));
     // set hw accel
     hw_cap.supportedHWAccel.push_back(HWAccelerators_N::AMD);
   }
 
   // set software encoders
-  hw_cap.supportedEncoders.push_back(Encoders_N::AV1);
-  hw_cap.supportedEncoders.push_back(Encoders_N::H264);
-  hw_cap.supportedEncoders.push_back(Encoders_N::HEVC);
-
-  for (Encoders_N::Encoders encoder : hw_cap.supportedEncoders) {
-    LOG_DEBUG(Logger::Priority::INFO,
-              "Supported Encoder:", Encoders_N::definition(encoder));
+  hw_cap.supportedEncoders.push_back(
+      CodecFactory::get<CodecFactory::VIDEO>("av1"));
+  hw_cap.supportedEncoders.push_back(
+      CodecFactory::get<CodecFactory::VIDEO>("h264"));
+  hw_cap.supportedEncoders.push_back(
+      CodecFactory::get<CodecFactory::VIDEO>("hevc"));
+  for (const CodecRegistryMember &encoder : hw_cap.supportedEncoders) {
+    LOG_DEBUG(Logger::Priority::INFO, "Supported Encoder:", "[",
+              encoder.get_common_name_static(), "]", encoder.get_name_static(),
+              "aka", encoder.get_display_name_static());
   }
 
   for (HWAccelerators_N::HWAccelerators hwAccel : hw_cap.supportedHWAccel) {
@@ -162,8 +177,8 @@ const nlohmann::json HardwareCapabilities::toJSON() const {
   hwCap["preferred_gpu_provider"] =
       GPUProviders_N::definition(this->preferredGPUProvider);
 
-  for (auto encoder : this->supportedEncoders) {
-    std::string enc_name = Encoders_N::definition(encoder);
+  for (const CodecRegistryMember &encoder : this->supportedEncoders) {
+    std::string enc_name = encoder.get_name_static();
     hwCap["supported_encoders"].push_back(enc_name);
   }
 
