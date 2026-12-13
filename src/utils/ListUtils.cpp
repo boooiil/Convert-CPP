@@ -2,13 +2,14 @@
 
 #include <cstring>
 #include <regex>
+#include <string.h>
 #include <string>
 #include <sys/types.h>
 #include <vector>
 
 std::string ListUtils::join(std::vector<std::string> list, std::string delim) {
   std::string result = "";
-  for (u_long i = 0; i < list.size(); i++) {
+  for (unsigned long long i = 0; i < list.size(); i++) {
     result += list[i];
     if (i < list.size() - 1) {
       result += delim;
@@ -43,7 +44,7 @@ std::vector<char> ListUtils::toCharVector(char arr[]) {
 
 char **ListUtils::toCharArray(std::vector<std::string> list) {
   char **result = new char *[list.size() + 1];
-  for (u_long i = 0; i < list.size(); i++) {
+  for (unsigned long long i = 0; i < list.size(); i++) {
     result[i] = new char[list[i].size() + 1];
     strcpy(result[i], list[i].c_str());
   }

@@ -5,9 +5,10 @@
 #include <sstream>
 #include <string>
 
-auto StringUtils::truncateString(std::string str, u_long length = 25)
+auto StringUtils::truncateString(std::string str,
+                                 unsigned long long length = 25)
     -> std::string {
-  u_long MAX_LENGTH = length;
+  unsigned long long MAX_LENGTH = length;
   if (str.length() <= MAX_LENGTH) {
     return str;
   }

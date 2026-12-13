@@ -9,6 +9,7 @@
 #ifndef LIST_UTILS_H
 #define LIST_UTILS_H
 
+#include <algorithm>
 #include <exception>
 #include <regex>
 #include <string>
@@ -64,17 +65,7 @@ public:
   static std::vector<std::string> splitv(std::string str, std::regex delim);
 
   template <typename T> static bool contains(std::vector<T> list, T item) {
-    for (T listItem : list) {
-      try {
-        if (listItem == item) {
-          return true;
-        }
-      } catch (const std::exception &e) {
-        LOG_DEBUG(Logger::Priority::INFO, "Error: ", e.what());
-        continue;
-      }
-    }
-    return false;
+    return std::find(list.begin(), list.end(), item) != list.end();
   }
 
   template <typename T> static std::vector<T> toVector(T *array, int size) {
@@ -83,6 +74,13 @@ public:
       result.push_back(array[i]);
     }
     return result;
+  }
+
+  template <typename T>
+  static std::vector<T> insertInto(std::vector<T> base,
+                                   std::vector<T> addition) {
+    base.insert(base.end(), addition.begin(), addition.end());
+    return base;
   }
 };
 
