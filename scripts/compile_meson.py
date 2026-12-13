@@ -34,10 +34,10 @@ def readDirRecursive(directory: Path):
         build_file_content = build_file.read_text()
         if build_file_content != built:
             build_file.write_text(built)
-            print(f"meson.build... Updated.")
+            print(f"{root.as_posix()}/meson.build... Updated.")
     else:
         build_file.write_text(built)
-        print(f"meson.build... Created.")
+        print(f"{root.as_posix()}/meson.build... Created.")
 
 if len(sys.argv) != 2:
     print("Usage: python compile_meson.py <directory>")
