@@ -11,6 +11,7 @@
 #include "src/program/ffmpeg/codecs/audio/BaseAudioCodec.h"
 #include "src/program/ffmpeg/codecs/subtitle/BaseSubtitleCodec.h"
 #include "src/program/ffmpeg/codecs/video/BaseVideoCodec.h"
+#include "src/utils/ListUtils.h"
 #include "src/utils/logging/Logger.h"
 
 /**
@@ -111,8 +112,11 @@ public:
 
     // throw on invalid video codec
     if (validated != wanted_type) {
-      LOG_DEBUG(Logger::Priority::INFO, "Invalid video codec for container",
-                this->getName(), _video_codec->getName(), "aka", _video_codec->getDisplayName(), "aka", video_codec->getCommonName());
+      LOG(Logger::Priority::_ERROR, "Invalid video codec for container",
+          this->getName(), _video_codec->getName(), "aka",
+          _video_codec->getDisplayName(), "aka", _video_codec->getCommonName(),
+          "supported codecs:",
+          "[" + ListUtils::join(this->supportedVideoCodecs(), ", ") + "]");
       throw std::runtime_error("Invalid video codec: " +
                                _video_codec->getName());
     }
@@ -173,9 +177,10 @@ public:
       std::string validated = getSubtitleCodec(wanted_type);
 
       if (validated != wanted_type) {
-        LOG_DEBUG(Logger::Priority::INFO,
-                  "Invalid subtitle codec for container", this->getName(),
-                  _subtitle_codec->getName());
+        LOG(Logger::Priority::_ERROR, "Invalid subtitle codec for container",
+            this->getName(), "[" + _subtitle_codec->getName() + "]",
+            "accepted codecs:",
+            "[" + ListUtils::join(this->supportedSubtitleCodecs(), ", ") + "]");
         throw std::runtime_error("Invalid subtitle codec: " +
                                  _subtitle_codec->getName());
       }
@@ -200,7 +205,7 @@ public:
     std::vector<BaseAttachment *> valid_att = {};
     int running = 0;
 
-    for (u_long i = 0; i < _attachments.size(); i++) {
+    for (unsigned long long i = 0; i < _attachments.size(); i++) {
       BaseAttachment *att = _attachments[i];
 
       if (att == nullptr) {
