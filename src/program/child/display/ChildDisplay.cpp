@@ -10,7 +10,7 @@
 #include "src/program/child/Child.h"
 #include "src/program/child/media/Media.h"
 #include "src/program/context/Arguments.h"
-#include "src/program/definitions/DefinitionRegistry.h"
+#include "src/program/context/RuntimeEnvironment.h"
 #include "src/program/ffmpeg/codecs/CodecFactory.h"
 #include "src/program/ffmpeg/codecs/CodecRegistryMember.h"
 #include "src/program/ffmpeg/probe/ProbeResultStreamAudio.h"
@@ -18,7 +18,6 @@
 #include "src/program/ffmpeg/probe/ProbeResultStreamVideo.h"
 #include "src/program/generics/JSONSerializableRunner.h"
 #include "src/program/settings/enums/Command_N.h"
-#include "src/program/settings/enums/Container_N.h"
 #include "src/program/settings/enums/Tunes_N.h"
 #include "src/program/ticker/NTicker.h"
 #include "src/utils/StringUtils.h"
@@ -50,8 +49,8 @@ void ChildDisplay::print(JSONSerializableRunner &ticker) {
       "TIME", TimeUtils::dateFormat(TimeUtils::getEpoch()), LogColor::fgGray,
       LogColor::fgCyan, LogColor::fgWhite);
 
-  const CodecRegistryMember &CRM = CodecFactory::get<CodecFactory::VIDEO>(
-      argumentRegistry.get_p<Command_N::ENCODER>());
+  const CodecRegistryMember &CRM =
+      CodecFactory::get<CodecFactory::VIDEO>(arguments.running_encoder);
 
   std::string encoder =
       StringUtils::bracket("TARGET ENC", CRM.get_display_name_static());
@@ -229,7 +228,8 @@ void ChildDisplay::printInformationTyped(NTicker *ticker, Child *child) {
         tab(2) + ob + LogColor::fgWhite("Video Streams") + cb);
 
     // iterate video streams
-    for (u_long i = 0; i < media->probeResult->videoStreams.size(); i++) {
+    for (unsigned long long i = 0; i < media->probeResult->videoStreams.size();
+         i++) {
       ProbeResultStreamVideo prsv = media->probeResult->videoStreams[i];
 
       // codec bloc
@@ -258,7 +258,8 @@ void ChildDisplay::printInformationTyped(NTicker *ticker, Child *child) {
         tab(2) + ob + LogColor::fgWhite("Audio Streams") + cb);
 
     // iterate audio streams
-    for (u_long i = 0; i < media->probeResult->audioStreams.size(); i++) {
+    for (unsigned long long i = 0; i < media->probeResult->audioStreams.size();
+         i++) {
       ProbeResultStreamAudio prsa = media->probeResult->audioStreams[i];
 
       // audio lang bloc
@@ -296,7 +297,8 @@ void ChildDisplay::printInformationTyped(NTicker *ticker, Child *child) {
         tab(2) + ob + LogColor::fgWhite("Subtitle Streams") + cb);
 
     // iterate subtitle streams
-    for (u_long i = 0; i < media->probeResult->subtitleStreams.size(); i++) {
+    for (unsigned long long i = 0;
+         i < media->probeResult->subtitleStreams.size(); i++) {
       ProbeResultStreamSubtitle prss = media->probeResult->subtitleStreams[i];
 
       // subtitle lang bloc
@@ -318,7 +320,8 @@ void ChildDisplay::printInformationTyped(NTicker *ticker, Child *child) {
         tab(2) + ob + LogColor::fgWhite("Attachment Streams") + cb);
 
     // iterate subtitle streams
-    for (u_long i = 0; i < media->probeResult->attachmentStreams.size(); i++) {
+    for (unsigned long long i = 0;
+         i < media->probeResult->attachmentStreams.size(); i++) {
       ProbeResultStreamAttachment prsa =
           media->probeResult->attachmentStreams[i];
 
