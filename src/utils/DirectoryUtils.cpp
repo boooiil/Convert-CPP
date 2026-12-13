@@ -144,3 +144,59 @@ bool DirectoryUtils::createDir(std::string path, bool recursive) {
 
   return true;
 }
+
+std::vector<std::filesystem::directory_entry>
+DirectoryUtils::collectSubdirContainingExt(std::string path, std::string ext) {
+
+  std::vector<std::filesystem::directory_entry> result;
+
+  for (const auto &entry : std::filesystem::directory_iterator(path)) {
+
+    std::cout << entry << std::endl;
+
+    if (entry.is_directory() && dirHasFileExt(entry.path().string(), ext)) {
+      result.push_back(entry);
+    }
+  }
+
+  return result;
+}
+
+std::vector<std::filesystem::directory_entry>
+DirectoryUtils::collectSubdirContainingExt(std::string path,
+                                           std::vector<std::string> ext) {
+  std::cout << path << std::endl;
+  std::cout << ListUtils::join(ext, ", ") << std::endl;
+
+  std::vector<std::filesystem::directory_entry> result;
+
+  for (const auto &entry : std::filesystem::directory_iterator(path)) {
+    if (entry.is_directory() && dirHasFileExt(entry.path().string(), ext)) {
+      result.push_back(entry);
+    }
+  }
+
+  return result;
+}
+
+bool DirectoryUtils::dirHasFileExt(std::string path, std::string ext) {
+  for (const auto &entry : std::filesystem::directory_iterator(path)) {
+    if (entry.is_regular_file() && entry.path().extension() == ext) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+bool DirectoryUtils::dirHasFileExt(std::string path,
+                                   std::vector<std::string> ext) {
+  for (const auto &entry : std::filesystem::directory_iterator(path)) {
+    if (entry.is_regular_file() &&
+        ListUtils::contains(ext, entry.path().extension().generic_string())) {
+      return true;
+    }
+  }
+
+  return false;
+}
