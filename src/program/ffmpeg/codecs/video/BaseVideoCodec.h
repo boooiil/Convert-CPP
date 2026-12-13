@@ -4,7 +4,6 @@
 #include <vector>
 
 #include "src/program/ffmpeg/codecs/BaseCodec.h"
-#include "src/program/settings/enums/Encoders_N.h"
 #include "src/program/settings/enums/Tunes_N.h"
 
 class BaseVideoCodec : public BaseCodec {
@@ -15,14 +14,6 @@ public:
         runningTune(runningTune) {};
   virtual ~BaseVideoCodec() {}
 
-  /**
-   * @brief Get the type of video codec used by this encoder
-   *
-   * @return Encoders
-   */
-  virtual auto getType() const -> const Encoders_N::Encoders {
-    return Encoders_N::INVALID;
-  };
   auto getName() const -> const std::string override {
     return "BaseVideoCodec";
   };
