@@ -12,6 +12,7 @@
 #include "generics/JSONSerializableRunner.h"
 #include "settings/enums/LogFormat_N.h"
 #include "src/program/context/RuntimeEnvironment.h"
+#include "src/program/ffmpeg/codecs/CodecFactory.h"
 #include "src/utils/logging/Logger.h"
 #include "ticker/NTicker.h"
 
@@ -19,6 +20,10 @@
 std::atomic<bool> Program::stopFlag = false;
 
 Program::Program(void) : endable(true) {
+
+  // NOTE: Initialization of all codec factories. This might move.
+  CodecFactory::initialize();
+
   this->runtimeEnv = RuntimeEnvironment::detect();
 }
 Program::~Program(void) {
@@ -56,6 +61,7 @@ void Program::prepare(std::vector<std::string> &args) {
   this->arguments->validate();
 
   this->ticker = new NTicker(*this->runtimeEnv, this->arguments);
+
   if (!stopFlag)
     this->ticker->prepare(args);
 }
