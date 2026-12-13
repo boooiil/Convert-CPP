@@ -6,12 +6,15 @@
 #include "src/program/registry/ArgumentRegistry.h"
 #include "src/program/settings/enums/HWAccelerators_N.h"
 #include "src/program/settings/enums/Tunes_N.h"
+#include "src/utils/logging/Logger.h"
 #include <memory>
 
 struct Arguments : JSONSerializable {
   Arguments(RuntimeEnvironment &run_env, const std::vector<std::string> &i_args,
             const std::string &CWD);
   ArgumentRegistry argumentRegistry;
+
+  ~Arguments() { LOG_DEBUG(Logger::INFO, "Deconstructing Arguments."); }
 
   void validate();
 
@@ -28,8 +31,8 @@ struct Arguments : JSONSerializable {
   // this will eventually be moved to Media
   HWAccelerators_N::HWAccelerators running_hw_accel;
 
-  const std::string &CWD;
-  const std::vector<std::string> &i_args;
+  const std::string CWD = "";
+  const std::vector<std::string> i_args;
 
   // might not need this anymore
   std::vector<std::string> tune_regex_strings;
