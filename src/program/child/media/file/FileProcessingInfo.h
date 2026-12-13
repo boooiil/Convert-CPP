@@ -5,11 +5,11 @@
 #include "src/program/generics/JSONSerializable.h"
 
 struct FileProcessingInfo : JSONSerializable {
-  float fps = -1;     // processing fps
-  float bitrate = -1; // encoding bitrate
-  float quality = -1; // crf
+  float fps = 0;     // processing fps
+  float bitrate = 0; // encoding bitrate
+  float quality = 0; // crf
 
-  unsigned long long completedFrames = -1; // completed frames
+  unsigned long long completedFrames = 0; // completed frames
 
   void fromJSON(const nlohmann::json &json) override {
     fps = json["fps"];
