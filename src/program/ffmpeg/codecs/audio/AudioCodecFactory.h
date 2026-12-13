@@ -17,9 +17,9 @@ public:
       -> const CodecRegistryMember & {
     return codec_registry.get(name);
   }
+  static auto initialize() -> void;
 
 private:
-  static auto initialize() -> void;
   static Registry<std::string, CodecRegistryMember> codec_registry;
 };
 

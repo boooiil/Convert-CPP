@@ -16,7 +16,6 @@ def generate(
     """
     includes: str = ""
     initBody: str = ""
-
     for key in data:
         class_name: str = key.upper()
         includes += f'#include "{class_prefix}_{class_name}_Generated.h"\n'
@@ -24,14 +23,8 @@ def generate(
   for (auto &alias : {class_prefix}_{class_name}_Generated::get_aliases_static()) {{
     codec_registry.add(
       alias,
-      std::make_unique<CodecRegistryMember>(CodecRegistryMember {{
-        {class_prefix}_{class_name}_Generated::is_hardware,
-        {class_prefix}_{class_name}_Generated::create,
-        {class_prefix}_{class_name}_Generated::get_name_static,
-        {class_prefix}_{class_name}_Generated::get_common_name_static,
-        {class_prefix}_{class_name}_Generated::get_display_name_static,
-        {class_prefix}_{class_name}_Generated::get_aliases_static,
-      }}));
+      std::make_unique<CodecRegistryMember>(
+        CodecRegistryMember::generate<{class_prefix}_{class_name}_Generated>()));
   }}
 """
 
@@ -45,12 +38,9 @@ Registry<std::string, CodecRegistryMember> {class_prefix}Factory::codec_registry
 
 auto {class_prefix}Factory::create(const std::string &name) 
     -> {parent_class} * {{
-  if (codec_registry.empty()) {{
-    initialize();
-  }}
 
   if (!codec_registry.has(name)) {{
-    throw std::runtime_error("Codec '" + name + "' not found in registry.");
+    throw std::runtime_error("Codec '" + name + "' not found in registry for factory ({class_prefix}).");
   }}
 
   auto codec = codec_registry.get(name).create();
@@ -62,14 +52,14 @@ auto {class_prefix}Factory::create(const std::string &name)
 
 auto {class_prefix}Factory::registry()
     -> const Registry<std::string, CodecRegistryMember> & {{
-  if (codec_registry.empty()) {{
-    initialize();
-  }}
 
   return codec_registry;
 }}
 
 auto {class_prefix}Factory::initialize() -> void {{
+  if (!codec_registry.empty()) {{
+    codec_registry.clear();
+  }}
 {initBody}
 }}"""
 
