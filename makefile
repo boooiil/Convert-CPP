@@ -9,9 +9,11 @@ TYPE := debug
 ifeq ($(OS),Windows_NT)
     PLATFORM := windows
 	OUTPUT_NAME := convert.exe
+	PYTHON := python
 else
     PLATFORM := linux
 	OUTPUT_NAME := convert
+	PYTHON := python3
 endif
 
 RUN_DEST := ./$(OUTPUT_NAME)
@@ -76,18 +78,18 @@ else
 endif
 
 generate:
-	python scripts/populate_definitions.py ./
-	python scripts/populate_ffmpeg_types.py ./
-	python scripts/compile_meson.py ./src/
+	$(PYTHON) scripts/populate_definitions.py ./
+	$(PYTHON) scripts/populate_ffmpeg_types.py ./
+	$(PYTHON) scripts/compile_meson.py ./src/
 # 	node scripts/compile_meson.js
 	@$(MAKE) -s validate_meson_builddir
 
 copy_build:
 	@echo Copying build files to $(COPY_DEST)
-	@python -c "import shutil, os; shutil.copyfile('build-$(TYPE)/$(OUTPUT_NAME)', os.path.join('$(COPY_DEST)', '$(OUTPUT_NAME)'))"
+	@$(PYTHON) -c "import shutil, os; shutil.copyfile('build-$(TYPE)/$(OUTPUT_NAME)', os.path.join('$(COPY_DEST)', '$(OUTPUT_NAME)'))"
 
 clean:
-	python scripts/clean_workspace.py ./
+	$(PYTHON) scripts/clean_workspace.py ./
 
 valgrind: compile
 	valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes $(RUN_DEST) $(DEBUG_ARGS)
