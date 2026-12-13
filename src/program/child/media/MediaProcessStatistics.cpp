@@ -76,8 +76,7 @@ void MediaProcessStatistics::parse(std::string data) {
   try {
     if (RegexUtils::isMatch(data, "not recognized") ||
         RegexUtils::isMatch(data, "unknown command")) {
-      LOG_DEBUG(Logger::Priority::INFO, "Could not find ffprobe, failing.",
-                data);
+      LOG(Logger::Priority::_ERROR, "Could not find ffprobe, failing.", data);
       // TODO: add FAILED_MISSING_FFPROBE
       this->object->setActivity(Activity_N::FAILED);
       return;

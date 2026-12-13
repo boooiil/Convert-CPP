@@ -15,12 +15,12 @@
  * @brief ???
  */
 class ExecuteProcess {
- public:
+public:
   ExecuteProcess();
   ~ExecuteProcess();
 
   /// @brief Status of the process.
-  enum Status { WAIT, DONE, RUNNING, ERROR };
+  enum Status { WAIT, DONE, RUNNING, _ERROR };
 
   /**
    * @brief Start a process.
@@ -78,9 +78,9 @@ class ExecuteProcess {
    */
   Status getStatus(void) const;
 
- private:
+private:
   /// @brief Status of the process.
   Status status;
 };
 
-#endif  //! EXECUTE_PROCESS
+#endif //! EXECUTE_PROCESS

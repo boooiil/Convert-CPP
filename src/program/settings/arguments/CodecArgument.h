@@ -6,7 +6,7 @@
 #include "src/utils/StringUtils.h"
 #include "src/utils/logging/Logger.h"
 
-template <CodecFactory::CodecFactories factory>
+template <CodecFactory::Factories factory>
 class CodecArgument : public BaseArgument<std::string> {
 public:
   CodecArgument(std::string _helpMessage, std::string _flag,
@@ -27,7 +27,7 @@ public:
       this->value = codec;
     } else {
       this->setErrored(true);
-      Logger::log(Logger::ERROR, "Not a valid codec:", argument, "for factory",
+      Logger::log(Logger::_ERROR, "Not a valid codec:", argument, "for factory",
                   CodecFactory::factory_name<factory>());
     }
   }

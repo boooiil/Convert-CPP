@@ -19,7 +19,7 @@ public:
   static bool debug_flag;
   static bool verbose_flag;
 
-  enum Priority { INFO, WARNING, ERROR };
+  enum Priority { INFO, WARNING, _ERROR };
 
   // Variadic template function to handle different types of arguments
   template <typename... Args> static void log(Priority priority, Args... args) {
@@ -52,7 +52,7 @@ public:
 private:
   static std::string priorityHandler(Priority priority, std::string &str) {
     switch (priority) {
-    case ERROR:
+    case _ERROR:
       return LogColor::fgRed("[ERROR] " + str);
       break;
     case WARNING:

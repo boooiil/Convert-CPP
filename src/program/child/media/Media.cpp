@@ -19,7 +19,6 @@
 #include "src/program/definitions/DefinitionRegistry.h"
 #include "src/program/ffmpeg/FFmpegArgumentBuilder.h"
 #include "src/program/ffmpeg/codecs/CodecFactory.h"
-#include "src/program/ffmpeg/codecs/video/BaseVideoCodec.h"
 #include "src/program/settings/enums/Activity_N.h"
 #include "src/program/settings/enums/Command_N.h"
 #include "src/program/settings/enums/HWAccelerators_N.h"
@@ -129,7 +128,7 @@ void Media::doConversion() {
   }
 
   if (!std::filesystem::exists(this->file.naming.conversion_full_path)) {
-    LOG_DEBUG(Logger::Priority::ERROR,
+    LOG_DEBUG(Logger::Priority::_ERROR,
               "Converted file does not exist: " +
                   this->file.naming.conversion_full_path.string());
     this->setActivity(Activity_N::FAILED_FILE_MISSING);

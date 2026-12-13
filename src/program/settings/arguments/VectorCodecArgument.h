@@ -10,7 +10,7 @@
 #include "src/utils/StringUtils.h"
 #include "src/utils/logging/Logger.h"
 
-template <CodecFactory::CodecFactories factory>
+template <CodecFactory::Factories factory>
 class VectorCodecArgument : public BaseArgument<std::vector<std::string>> {
 public:
   VectorCodecArgument(std::string _helpMessage, std::string _flag,
@@ -37,7 +37,7 @@ public:
       } else if (CodecFactory::has<factory>(index)) {
         this->value.push_back(index);
       } else {
-        Logger::log(Logger::ERROR,
+        Logger::log(Logger::_ERROR,
                     "Unknown codec for type: ", typeid(factory).name(), index);
         this->setErrored(true);
         break;
