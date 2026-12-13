@@ -7,6 +7,7 @@
 #include <nlohmann/json.hpp>
 #include <set>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 template <typename K, typename V> class Registry : public JSONSerializable {
@@ -36,8 +37,19 @@ public:
     auto it = registry.find(key);
     if (it != registry.end())
       return *(it->second);
-    LOG_DEBUG(Logger::Priority::WARNING, "No key of type ", typeid(K).name(),
-              " found in the registry.");
+
+    if (std::is_same_v<K, std::string>) {
+      LOG_DEBUG(Logger::INFO, "Could not find string key, dumping registry:");
+
+      for (const auto &key_member : keySet()) {
+        LOG_DEBUG(Logger::INFO, key_member, key);
+      }
+
+      LOG_DEBUG(Logger::INFO, "Done.");
+    }
+
+    LOG(Logger::Priority::_ERROR, "No key of type ", typeid(K).name(),
+        " found in the registry with values", typeid(V).name(), ".");
     throw std::runtime_error("Key not found in the registry.");
   }
 
@@ -46,8 +58,8 @@ public:
     if (it != registry.end()) {
       return *(it->second);
     } else {
-      LOG_DEBUG(Logger::Priority::WARNING, "No key of type ", typeid(K).name(),
-                " found in the registry.");
+      LOG(Logger::Priority::_ERROR, "No key of type ", typeid(K).name(),
+          " found in the registry with values", typeid(V).name(), ".");
       throw std::runtime_error("Key not found in the registry.");
     }
   }
@@ -65,6 +77,10 @@ public:
       vals.push_back(*v);
     return vals;
   }
+
+  virtual int size() const { return registry.size(); }
+
+  virtual void clear() { registry.clear(); }
 
   virtual void fromJSON(const nlohmann::json &json) override {};
   virtual nlohmann::json toJSON() override {
