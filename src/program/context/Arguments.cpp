@@ -14,7 +14,7 @@
 Arguments::Arguments(RuntimeEnvironment &run_env,
                      const std::vector<std::string> &i_args,
                      const std::string &CWD)
-    : run_env(run_env), running_encoder("hevc"),
+    : run_env(run_env), running_encoder(""),
       running_hw_accel(HWAccelerators_N::NONE), CWD(CWD), i_args(i_args) {
 
   argumentRegistry
@@ -83,7 +83,7 @@ Arguments::Arguments(RuntimeEnvironment &run_env,
       .add(Command_N::ENCODER,
            std::make_unique<CodecArgument<CodecFactory::VIDEO>>(
                Command_N::definition(Command_N::ENCODER).getLongDescription(),
-               "-e", "--encoder", "[str]", "hevc"))
+               "-e", "--encoder", "[str]", ""))
       .add(Command_N::HARDWAREACCEL,
            std::make_unique<EnumArgument<HWAccelerators_N::HWAccelerators>>(
                Command_N::definition(Command_N::HARDWAREACCEL)
@@ -171,8 +171,9 @@ void Arguments::validate() {
   EnumArgument<Tunes_N::Tunes> &tune =
       this->argumentRegistry.get_p<Command_N::TUNE>();
 
+  // NOTE: If no encoder is specified, default to svtav1
   if (encoder.empty()) {
-    this->running_encoder = "hevc";
+    this->running_encoder = "libsvtav1";
   } else {
     this->running_encoder = encoder;
   }
@@ -181,7 +182,7 @@ void Arguments::validate() {
     this->running_hw_accel = this->run_env.hw_cap.supportedHWAccel[0];
   }
 
-  if (encoder.starts_with("av1")) {
+  if (StringUtils::contains(encoder, "av1")) {
     tune.set(Tunes_N::DEFAULT);
   }
 
@@ -193,7 +194,7 @@ void Arguments::validate() {
   // hevc does not support film tune
   // i'm sure av1 does not as well
   if (tune == Tunes_N::FILM) {
-    if (encoder.starts_with("hevc")) {
+    if (StringUtils::contains(encoder, std::regex("hevc|x265"))) {
       tune.set(Tunes_N::DEFAULT);
       LOG_DEBUG(Logger::Priority::INFO, "HEVC does not support film tune.");
     }
