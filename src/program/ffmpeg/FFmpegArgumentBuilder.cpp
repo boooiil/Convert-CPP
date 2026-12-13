@@ -29,7 +29,7 @@ FFmpegArgumentBuilder::FFmpegArgumentBuilder(Media *_media)
   ArgumentRegistry &argumentRegistry = arguments.argumentRegistry;
   MediaFormat format = argumentRegistry.get_p<Command_N::QUALITY>().get();
 
-  std::string wanted_enc = argumentRegistry.get_p<Command_N::ENCODER>().get();
+  std::string wanted_enc = arguments.running_encoder;
   std::string wanted_container =
       argumentRegistry.get_p<Command_N::CONTAINER>().get();
 
@@ -54,12 +54,11 @@ FFmpegArgumentBuilder::FFmpegArgumentBuilder(Media *_media)
 
   // TODO: either use enums for codecs or strings for everything
 
-  auto videoCodec = CodecFactory::createFrom<CodecFactory::VIDEO>(wanted_enc);
+  BaseVideoCodec *videoCodec = CodecFactory::create(wanted_enc);
   //  auto audioCodecs = std::vector<BaseAudioCodec *>();
   //  auto subtitleCodecs = std::vector<BaseSubtitleCodec *>();
 
-  this->container =
-      CodecFactory::createFrom<CodecFactory::CONTAINER>(wanted_container);
+  this->container = CodecFactory::create(wanted_container);
 
   LOG_DEBUG(Logger::Priority::INFO, "Container ptr: {}",
             static_cast<void *>(container));
@@ -116,20 +115,21 @@ FFmpegArgumentBuilder::generateAudioCodecs(const VectorArgument<int> &streams,
 
   std::vector<BaseAudioCodec *> audioCodecs;
 
-  std::vector<std::string> wanted_codecs =
+  const std::vector<std::string> wanted_codecs =
       argumentRegistry.get_p<Command_N::AUDIOCODEC>().get();
-  std::vector<int> wanted_bitrates =
+  const std::vector<int> wanted_bitrates =
       argumentRegistry.get_p<Command_N::AUDIOBITRATE>().get();
-  std::vector<int> wanted_channels =
+  const std::vector<int> wanted_channels =
       argumentRegistry.get_p<Command_N::AUDIOCHANNELS>().get();
-  std::vector<std::string> wanted_bit_depths =
+  const std::vector<std::string> wanted_bit_depths =
       argumentRegistry.get_p<Command_N::AUDIOBITDEPTH>().get();
-  std::vector<int> wanted_sample_rates =
+  const std::vector<int> wanted_sample_rates =
       argumentRegistry.get_p<Command_N::AUDIOSAMPLERATE>().get();
 
   // we are generating a new BaseAudioCodec for each audio stream
   // in the existing audio streams
-  for (u_long i = 0; i < media->probeResult->audioStreams.size(); i++) {
+  for (unsigned long long i = 0; i < media->probeResult->audioStreams.size();
+       i++) {
     BaseAudioCodec *audioCodec = nullptr;
     int media_channels = media->probeResult->audioStreams[i].channels;
     int media_bitrate =
@@ -164,23 +164,21 @@ FFmpegArgumentBuilder::generateAudioCodecs(const VectorArgument<int> &streams,
     if (wanted_codecs.size() > i) {
       LOG_DEBUG(Logger::Priority::INFO, "Audio index [", i,
                 "] is using codec (", wanted_codecs[i], ")");
-      audioCodec =
-          CodecFactory::createFrom<CodecFactory::AUDIO>(wanted_codecs[i]);
+      audioCodec = CodecFactory::create(wanted_codecs[i]);
     }
     // else use the last codec in the list
     else if (!wanted_codecs.empty()) {
       LOG_DEBUG(Logger::Priority::INFO, "Audio index [", i,
                 "] exceeded codecs, using last codec (",
                 wanted_codecs[wanted_codecs.size() - 1], ")");
-      audioCodec = CodecFactory::createFrom<CodecFactory::AUDIO>(
-          wanted_codecs[wanted_codecs.size() - 1]);
+      audioCodec =
+          CodecFactory::create(wanted_codecs[wanted_codecs.size() - 1]);
     }
     // else copy the codec
     else {
       LOG_DEBUG(Logger::Priority::INFO, "Audio index [", i,
                 "] marked for copy codec.");
-      audioCodec =
-          CodecFactory::createFrom<CodecFactory::AUDIO>(media_audio_codec);
+      audioCodec = CodecFactory::create(media_audio_codec);
       // set bit depth
       audioCodec->setBitDepth(media->probeResult->audioStreams[i].sample_fmt);
       // set sample rate
@@ -307,7 +305,8 @@ std::vector<BaseSubtitleCodec *> FFmpegArgumentBuilder::generateSubtitleCodecs(
   std::vector<std::string> wanted_codecs =
       argumentRegistry.get_p<Command_N::SUBTITLECODECS>().get();
 
-  for (u_long i = 0; i < media->probeResult->subtitleStreams.size(); i++) {
+  for (unsigned long long i = 0; i < media->probeResult->subtitleStreams.size();
+       i++) {
     BaseSubtitleCodec *subtitleCodec = nullptr;
     std::string media_subtitle_codec =
         media->probeResult->subtitleStreams[i].codec_name;
@@ -326,16 +325,15 @@ std::vector<BaseSubtitleCodec *> FFmpegArgumentBuilder::generateSubtitleCodecs(
     LOG_DEBUG(Logger::Priority::INFO, "Subtitle stream", i, "is in the list.");
 
     // existing codec
-    auto ec = CodecFactory::createFrom<CodecFactory::SUBTITLE>(
-        media->probeResult->subtitleStreams[i].codec_name);
+    BaseSubtitleCodec *ec =
+        CodecFactory::create(media->probeResult->subtitleStreams[i].codec_name);
 
     // if there are more subtitle codecs than streams
     if (wanted_codecs.size() > i) {
       LOG_DEBUG(Logger::Priority::INFO, "Subtitle index [", i,
                 "] is using codec (", wanted_codecs[i], ")");
 
-      auto wc =
-          CodecFactory::createFrom<CodecFactory::SUBTITLE>(wanted_codecs[i]);
+      BaseSubtitleCodec *wc = CodecFactory::create(wanted_codecs[i]);
 
       if ((!ec->isImage() && wc->isImage()) ||
           (ec->isImage() && !wc->isImage())) {
@@ -380,16 +378,14 @@ std::vector<BaseSubtitleCodec *> FFmpegArgumentBuilder::generateSubtitleCodecs(
         return subtitleCodecs;
       }
 
-      subtitleCodec =
-          CodecFactory::createFrom<CodecFactory::SUBTITLE>(wc->getName());
+      subtitleCodec = CodecFactory::create(wc->getName());
 
     }
     // else copy the codec
     else {
       LOG_DEBUG(Logger::Priority::INFO, "Subtitle index [", i,
                 "] marked for copy codec.");
-      subtitleCodec = CodecFactory::createFrom<CodecFactory::SUBTITLE>(
-          media_subtitle_codec);
+      subtitleCodec = CodecFactory::create(media_subtitle_codec);
     }
 
     subtitleCodec->setIndex(subtitleCodecs.size());
@@ -405,10 +401,10 @@ std::vector<BaseSubtitleCodec *> FFmpegArgumentBuilder::generateSubtitleCodecs(
 std::vector<BaseAttachment *> FFmpegArgumentBuilder::generateAttachments() {
   std::vector<BaseAttachment *> attachments;
 
-  for (u_long i = 0; i < media->probeResult->attachmentStreams.size(); i++) {
+  for (unsigned long long i = 0;
+       i < media->probeResult->attachmentStreams.size(); i++) {
     ProbeResultStreamAttachment att = media->probeResult->attachmentStreams[i];
-    attachments.push_back(
-        CodecFactory::createFrom<CodecFactory::ATTACHMENT>(att.tags.mimetype));
+    attachments.push_back(CodecFactory::create(att.tags.mimetype));
   }
 
   return attachments;
@@ -420,14 +416,16 @@ void FFmpegArgumentBuilder::term() {
   Program::stopFlag = true;
 }
 
+// TODO: instead of building, since we have indexes just build in each
+//  codec
 std::vector<std::string> FFmpegArgumentBuilder::build() {
 
   assert(container->getAudioCodecs().size() <=
          media->probeResult->audioStreams.size());
 
   if (container->getAudioCodecs().size() <= 0) {
-    Logger::log(Logger::ERROR, "No audio streams were in the container. Did "
-                               "you specify -as with invalid mapping?");
+    Logger::log(Logger::_ERROR, "No audio streams were in the container. Did "
+                                "you specify -as with invalid mapping?");
     term();
     return {};
   }
@@ -456,66 +454,19 @@ std::vector<std::string> FFmpegArgumentBuilder::build() {
 
   result.push_back("-map 0:v:0");
 
+  // Add audio codecs.
   for (auto codec : container->getAudioCodecs()) {
-    std::string codec_name = codec->getName();
-    std::string codec_display_name = codec->getDisplayName();
-    std::string channel_layout = codec->getChannelLayout();
-
-    int as_index = codec->getIndex();
-    int as_map_index = codec->getMapIndex();
-    int channels = codec->getRunningChannel();
-    int sample_rate = codec->getRunningSampleRate();
-    std::string bit_depth = codec->getRunningBitDepth();
-
-    LOG_DEBUG(Logger::Priority::INFO, "Audio index [", as_index,
-              "] mapped at [", as_map_index, "] using codec (", codec_name,
-              ") with channels (", channels, ") and sample rate (", sample_rate,
-              ") and bit depth (", bit_depth, ")", " and bitrate (",
-              codec->getRunningBitrate(), ")");
-
-    LOG_DEBUG(Logger::Priority::INFO, "Formatted title for index [", as_index,
-              "] is:", codec_display_name, channel_layout);
-
-    result.push_back("-map 0:a:" + std::to_string(as_map_index));
-    result.push_back("-sample_fmt:a:" + std::to_string(as_index) + " " +
-                     bit_depth);
-    result.push_back("-c:a:" + std::to_string(as_index) + " " + codec_name);
-    result.push_back("-ac:a:" + std::to_string(as_index) + " " +
-                     std::to_string(channels));
-    result.push_back("-ar:a:" + std::to_string(as_index) + " " +
-                     std::to_string(sample_rate));
-    result.push_back("-b:a:" + std::to_string(as_index) + " " +
-                     std::to_string(codec->getRunningBitrate()) + "k");
-    result.push_back("-metadata:s:a:" + std::to_string(as_index) + " " +
-                     " title=\"" + codec_display_name + " " + channel_layout +
-                     "\"");
+    ListUtils::insertInto(result, codec->buildFFmpegArgument());
   }
 
+  // Add subtitle codecs.
   for (auto codec : container->getSubtitleCodecs()) {
-
-    int ss_index = codec->getIndex();
-    int ss_map_index = codec->getMapIndex();
-
-    LOG_DEBUG(Logger::Priority::INFO, "Subtitle index [", ss_index,
-              "] mapped at [", ss_map_index, "] using codec (",
-              codec->getName(), ")");
-
-    result.push_back("-map 0:s:" + std::to_string(ss_map_index));
-
-    result.push_back("-c:s:" + std::to_string(ss_index) + " " +
-                     codec->getArg());
+    ListUtils::insertInto(result, codec->buildFFmpegArgument());
   }
 
-  for (auto attachment : container->getAttachments()) {
-    int att_index = attachment->getIndex();
-    int att_map_index = attachment->getMapIndex();
-
-    LOG_DEBUG(Logger::Priority::INFO, "Attachment index [", att_index,
-              "] mapped at [", att_map_index, "] using attachment (",
-              attachment->getName(), ")");
-
-    result.push_back("-map 0:t:" + std::to_string(att_map_index));
-    result.push_back("-c:t:" + std::to_string(att_index) + " copy");
+  // Add attachments.
+  for (auto codec : container->getAttachments()) {
+    ListUtils::insertInto(result, codec->buildFFmpegArgument());
   }
 
   result.push_back("-c:v " + arguments.running_encoder);
