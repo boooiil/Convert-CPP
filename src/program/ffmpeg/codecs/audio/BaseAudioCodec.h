@@ -2,6 +2,7 @@
 #define BASE_AUDIO_CODEC_H
 
 #include "src/program/ffmpeg/codecs/BaseCodec.h"
+#include "src/utils/logging/Logger.h"
 #include <set>
 #include <string>
 #include <vector>
@@ -102,6 +103,46 @@ public:
     default:
       return "unknown";
     }
+  }
+
+  auto buildFFmpegArgument() const -> const std::vector<std::string> {
+
+    std::vector<std::string> result;
+
+    std::string codec_name = this->getName();
+    std::string codec_display_name = this->getDisplayName();
+    std::string channel_layout = this->getChannelLayout();
+
+    int as_index = this->getIndex();
+    int as_map_index = this->getMapIndex();
+    int channels = this->getRunningChannel();
+    int sample_rate = this->getRunningSampleRate();
+    std::string bit_depth = this->getRunningBitDepth();
+
+    LOG_DEBUG(Logger::Priority::INFO, "Audio index [", as_index,
+              "] mapped at [", as_map_index, "] using codec (", codec_name,
+              ") with channels (", channels, ") and sample rate (", sample_rate,
+              ") and bit depth (", bit_depth, ")", " and bitrate (",
+              this->getRunningBitrate(), ")");
+
+    LOG_DEBUG(Logger::Priority::INFO, "Formatted title for index [", as_index,
+              "] is:", codec_display_name, channel_layout);
+
+    result.push_back("-map 0:a:" + std::to_string(as_map_index));
+    result.push_back("-sample_fmt:a:" + std::to_string(as_index) + " " +
+                     bit_depth);
+    result.push_back("-c:a:" + std::to_string(as_index) + " " + codec_name);
+    result.push_back("-ac:a:" + std::to_string(as_index) + " " +
+                     std::to_string(channels));
+    result.push_back("-ar:a:" + std::to_string(as_index) + " " +
+                     std::to_string(sample_rate));
+    result.push_back("-b:a:" + std::to_string(as_index) + " " +
+                     std::to_string(this->getRunningBitrate()) + "k");
+    result.push_back("-metadata:s:a:" + std::to_string(as_index) + " " +
+                     " title=\"" + codec_display_name + " " + channel_layout +
+                     "\"");
+
+    return result;
   }
 
 private:
