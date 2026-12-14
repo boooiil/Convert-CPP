@@ -49,13 +49,25 @@
         ],
         "isImage": false
     },
-    "dvb_sub": {
+    "dvd_subtitle": {
         "defaults": {},
-        "name": "dvb_sub",
-        "arg": "dvb_sub",
+        "name": "dvd_subtitle",
+        "arg": "dvd_subtitle",
+        "displayName": "DVD Subtitle",
+        "aliases": [
+            "dvd_sub",
+            "dvd_subtitle"
+        ],
+        "isImage": true
+    },
+    "dvb_subtitle": {
+        "defaults": {},
+        "name": "dvb_subtitle",
+        "arg": "dvb_subtitle",
         "displayName": "DVB Subtitle",
         "aliases": [
-            "dvb_sub"
+            "dvb_sub",
+            "dvb_subtitle"
         ],
         "isImage": true
     },
