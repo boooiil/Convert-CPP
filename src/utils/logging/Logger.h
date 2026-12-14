@@ -8,6 +8,7 @@
 #include <string>
 
 // Macro to automatically capture the file and line number
+#define LOG_PRINT(...) Logger::print(__VA_ARGS__)
 #define LOG(priority, ...) Logger::log(priority, __VA_ARGS__)
 #define LOG_DEBUG(priority, ...)                                               \
   Logger::debug(__FILE__, __LINE__, priority, __VA_ARGS__)
@@ -23,10 +24,7 @@ public:
 
   // Variadic template function to handle different types of arguments
   template <typename... Args> static void log(Priority priority, Args... args) {
-    std::ostringstream oss;
-    logToStream(oss, args...);
-    std::string output = oss.str();
-    std::cout << priorityHandler(priority, output) << std::endl;
+    print(priorityHandler(priority), args...);
   }
 
   template <typename... Args>
@@ -37,6 +35,13 @@ public:
       std::string line_str = toString(line);
       log(priority, linePrefix(file, line), args...);
     }
+  }
+
+  template <typename... Args> static void print(Args... args) {
+    std::ostringstream oss;
+    logToStream(oss, args...);
+    std::string output = oss.str();
+    std::cout << output << std::endl;
   }
 
   template <typename... Args>
@@ -50,17 +55,17 @@ public:
   }
 
 private:
-  static std::string priorityHandler(Priority priority, std::string &str) {
+  static std::string priorityHandler(Priority priority) {
     switch (priority) {
     case _ERROR:
-      return LogColor::fgRed("[ERROR] " + str);
+      return LogColor::fgRed("[ERROR] ");
       break;
     case WARNING:
-      return LogColor::fgYellow("[WARNING] " + str);
+      return LogColor::fgYellow("[WARNING] ");
       break;
     case INFO:
     default:
-      return "[INFO] " + str;
+      return "[INFO] ";
     }
   }
 
