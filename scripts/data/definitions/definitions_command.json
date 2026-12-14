@@ -55,6 +55,15 @@
         "short_description": "Audio codec command.",
         "long_description": "Specifies which audio codec should be used."
     },
+    "command_audiolanguage": {
+        "name": "audiolanguage",
+        "aliases": [
+            "command_audiolanguage",
+            "audiolanguage_command"
+        ],
+        "short_description": "Audio language specifier.",
+        "long_description": "Specifies which audio languages to include in the encode."
+    },
     "command_audiostreams": {
         "name": "audiostreams",
         "aliases": [
@@ -117,6 +126,15 @@
         ],
         "short_description": "CRF command.",
         "long_description": "Sets the Constant Rate Factor (CRF) for quality control."
+    },
+    "command_denoise": {
+        "name": "denoise",
+        "aliases": [
+            "command_denoise",
+            "denoise_command"
+        ],
+        "short_description": "Denoise media if supported.",
+        "long_description": "Denoise from low (8), med (12), high(16) presets."
     },
     "command_displayrefresh": {
         "name": "displayrefresh",
@@ -216,6 +234,15 @@
         ],
         "short_description": "Quality command.",
         "long_description": "Controls general quality settings for encoding."
+    },
+    "command_sdr": {
+        "name": "sdr",
+        "aliases": [
+            "command_sdr",
+            "sdr_command"
+        ],
+        "short_description": "Configure HDR -> SDR",
+        "long_description": "Configure whether to use hdr10 or hlg conversion for input media."
     },
     "command_start": {
         "name": "start",
