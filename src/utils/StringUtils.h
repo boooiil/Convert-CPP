@@ -12,6 +12,10 @@
 #include "logging/LogColor.h"
 #include <regex>
 #include <string>
+#include <type_traits>
+
+template <typename Fn>
+concept StSFn = std::is_invocable_r_v<std::string, Fn, std::string>;
 
 /**
  * @brief Handle various functions that modify std strings.
@@ -91,6 +95,61 @@ public:
   }
 
   /**
+   * @brief Wrap content in backets with specified colors.
+   *
+   * @param innerContent - The content to wrap.
+   * @return std::string - The formatted string.
+   */
+  static std::string bracket(const std::string &innerContent) {
+    return bracket(innerContent, "", LogColor::fgGray, LogColor::fgWhite);
+  }
+
+  /**
+   * @brief Wrap content in backets with specified colors.
+   *
+   * @param innerContent - The content to wrap.
+   * @param bracketColor - The color of the brackets.
+   * @return std::string - The formatted string.
+   */
+  template <StSFn LogcolorFn>
+  static std::string bracket(const std::string &innerContent,
+                             LogcolorFn &bracketColor) {
+    return bracket(innerContent, "", bracketColor, LogColor::fgGray,
+                   LogColor::fgGray);
+  }
+
+  /**
+   * @brief Wrap content in backets with specified colors.
+   *
+   * @param innerContent - The content to wrap.
+   * @param bracketColor - The color of the brackets.
+   * @param innerColor   - The color of the inner content.
+   * @return std::string - The formatted string.
+   */
+  template <StSFn LogColorFn>
+  static std::string bracket(const std::string &innerContent,
+                             LogColorFn &bracketColor, LogColorFn &innerColor) {
+    return bracket(innerContent, "", bracketColor, innerColor,
+                   LogColor::fgGray);
+  }
+
+  /**
+   * @brief Wrap content in backets with specified colors.
+   *
+   * @param innerContent - The content to wrap.
+   * @param bracketColor - The color of the brackets.
+   * @param innerColor   - The color of the inner content.
+   * @param outerColor   - The color of the outer content.
+   * @return std::string - The formatted string.
+   */
+  template <StSFn LogColorFn>
+  static std::string bracket(const std::string &innerContent,
+                             LogColorFn &bracketColor, LogColorFn &innerColor,
+                             LogColorFn &outerColor) {
+    return bracket(innerContent, "", bracketColor, innerColor, outerColor);
+  }
+
+  /**
    * @brief Wrap content in brackets with specified colors.
    *
    * @param innerContent - The content to wrap.
@@ -111,7 +170,7 @@ public:
    * @param bracketColor - The color of the brackets.
    * @return std::string - The formatted string.
    */
-  template <typename LogColorFn>
+  template <StSFn LogColorFn>
   static std::string bracket(const std::string &innerContent,
                              const std::string &outerContent,
                              LogColorFn &bracketColor) {
@@ -128,7 +187,7 @@ public:
    * @param innerColor   - The color of the inner content.
    * @return std::string - The formatted string.
    */
-  template <typename LogColorFn>
+  template <StSFn LogColorFn>
   static std::string bracket(const std::string &innerContent,
                              const std::string &outerContent,
                              LogColorFn &bracketColor, LogColorFn &innerColor) {
@@ -147,7 +206,7 @@ public:
    * @param outerColor   - The color of the outer content.
    * @return std::string - The formatted string.
    */
-  template <typename LogColorFn>
+  template <StSFn LogColorFn>
   static std::string bracket(const std::string &innerContent,
                              const std::string &outerContent,
                              LogColorFn &bracketColor, LogColorFn &innerColor,
@@ -155,6 +214,66 @@ public:
 
     return bracketColor("[") + innerColor(innerContent) + bracketColor("]") +
            (outerContent.empty() ? "" : " " + outerColor(outerContent));
+  }
+
+  /**
+   * @brief Wrap content in brackets with specified colors.
+   *
+   * @param l_side - Left side string.
+   * @param r_side - Right side string.
+   * @return std::string - The formatted string.
+   */
+  static std::string colon(const std::string &l_side,
+                           const std::string &r_side) {
+    return colon(l_side, r_side, LogColor::fgGray, LogColor::fgBlue,
+                 LogColor::fgOrange);
+  }
+
+  /**
+   * @brief Wrap content in brackets with specified colors.
+   *
+   * @param l_side - Left side string.
+   * @param r_side - Right side string.
+   * @param colonColor - Colon color.
+   * @return std::string - The formatted string.
+   */
+  template <StSFn LogColorFn>
+  static std::string colon(const std::string &l_side, const std::string &r_side,
+                           LogColorFn &colonColor) {
+    return colon(l_side, r_side, colonColor, LogColor::fgBlue,
+                 LogColor::fgOrange);
+  }
+
+  /**
+   * @brief Wrap content in brackets with specified colors.
+   *
+   * @param l_side - Left side string.
+   * @param r_side - Right side string.
+   * @param colonColor - Colon color.
+   * @param leftColor   - Left side color.
+   * @return std::string - The formatted string.
+   */
+  template <StSFn LogColorFn>
+  static std::string colon(const std::string &l_side, const std::string &r_side,
+                           LogColorFn &colonColor, LogColorFn &leftColor) {
+    return colon(l_side, r_side, colonColor, leftColor, LogColor::fgOrange);
+  }
+
+  /**
+   * @brief Wrap content in brackets with specified colors.
+   *
+   * @param l_side - Left side string.
+   * @param r_side - Right side string.
+   * @param colonColor - Colon color.
+   * @param leftColor   - Left side color.
+   * @param rightColor   - Right side color.
+   * @return std::string - The formatted string.
+   */
+  template <StSFn LogColorFn>
+  static std::string colon(const std::string &l_side, const std::string &r_side,
+                           LogColorFn &colonColor, LogColorFn &leftColor,
+                           LogColorFn &rightColor) {
+    return leftColor(l_side) + colonColor(": ") + rightColor(r_side);
   }
 
   /**
