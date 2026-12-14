@@ -133,11 +133,11 @@ const HardwareCapabilities HardwareCapabilities::detect() {
   if (ListUtils::contains(hw_cap.GPU_Providers, GPUProviders_N::AMD)) {
     // set encoders
     hw_cap.supportedEncoders.push_back(
-        CodecFactory::get<CodecFactory::VIDEO>("av1_avf"));
+        CodecFactory::get<CodecFactory::VIDEO>("av1_amf"));
     hw_cap.supportedEncoders.push_back(
-        CodecFactory::get<CodecFactory::VIDEO>("h264_avf"));
+        CodecFactory::get<CodecFactory::VIDEO>("h264_amf"));
     hw_cap.supportedEncoders.push_back(
-        CodecFactory::get<CodecFactory::VIDEO>("hevc_avf"));
+        CodecFactory::get<CodecFactory::VIDEO>("hevc_amf"));
     // set hw accel
     hw_cap.supportedHWAccel.push_back(HWAccelerators_N::AMD);
   }
@@ -151,8 +151,8 @@ const HardwareCapabilities HardwareCapabilities::detect() {
       CodecFactory::get<CodecFactory::VIDEO>("hevc"));
   for (const CodecRegistryMember &encoder : hw_cap.supportedEncoders) {
     LOG_DEBUG(Logger::Priority::INFO, "Supported Encoder:", "[",
-              encoder.get_common_name_static(), "]", encoder.get_name_static(),
-              "aka", encoder.get_display_name_static());
+              encoder.get_common_name(), "]", encoder.get_name(), "aka",
+              encoder.get_display_name());
   }
 
   for (HWAccelerators_N::HWAccelerators hwAccel : hw_cap.supportedHWAccel) {
@@ -178,7 +178,7 @@ const nlohmann::json HardwareCapabilities::toJSON() const {
       GPUProviders_N::definition(this->preferredGPUProvider);
 
   for (const CodecRegistryMember &encoder : this->supportedEncoders) {
-    std::string enc_name = encoder.get_name_static();
+    std::string enc_name = encoder.get_name();
     hwCap["supported_encoders"].push_back(enc_name);
   }
 
