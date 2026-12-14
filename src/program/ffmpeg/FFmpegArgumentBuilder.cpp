@@ -37,6 +37,9 @@ FFmpegArgumentBuilder::FFmpegArgumentBuilder(Media *_media)
   const VectorArgument<int> audioStreams =
       argumentRegistry.get_p<Command_N::AUDIOSTREAMS>();
 
+  const VectorArgument<std::string> audioLang =
+      argumentRegistry.get_p<Command_N::AUDIOLANGUAGE>();
+
   const VectorArgument<int> audioBitrates =
       argumentRegistry.get_p<Command_N::AUDIOBITRATE>();
 
@@ -77,10 +80,14 @@ FFmpegArgumentBuilder::FFmpegArgumentBuilder(Media *_media)
   // assert subtitle stream mapping
   assertStreamMapping(subtitleStreams, media->probeResult->subtitleStreams);
 
-  this->container->setSubtitleCodec(
-      generateSubtitleCodecs(subtitleStreams, argumentRegistry));
-  this->container->setAudioCodec(
-      generateAudioCodecs(audioStreams, argumentRegistry));
+  const auto generated_subtitle_codecs =
+      generateSubtitleCodecs(subtitleStreams, argumentRegistry);
+
+  const auto generated_audio_codecs =
+      generateAudioCodecs(audioStreams, argumentRegistry);
+
+  this->container->setSubtitleCodec(generated_subtitle_codecs);
+  this->container->setAudioCodec(generated_audio_codecs);
   this->container->setVideoCodec(videoCodec);
   this->container->setAttachments(generateAttachments());
 }
@@ -123,6 +130,8 @@ FFmpegArgumentBuilder::generateAudioCodecs(const VectorArgument<int> &streams,
       argumentRegistry.get_p<Command_N::AUDIOCHANNELS>().get();
   const std::vector<std::string> wanted_bit_depths =
       argumentRegistry.get_p<Command_N::AUDIOBITDEPTH>().get();
+  const std::vector<std::string> wanted_language =
+      argumentRegistry.get_p<Command_N::AUDIOLANGUAGE>().get();
   const std::vector<int> wanted_sample_rates =
       argumentRegistry.get_p<Command_N::AUDIOSAMPLERATE>().get();
 
@@ -139,6 +148,8 @@ FFmpegArgumentBuilder::generateAudioCodecs(const VectorArgument<int> &streams,
     int media_sample_rate = media->probeResult->audioStreams[i].sample_rate;
     std::string media_audio_codec =
         media->probeResult->audioStreams[i].codec_name;
+    std::string media_language =
+        media->probeResult->audioStreams[i].tags.language;
 
     // skip if stream index isnt in the
     // desired list
@@ -149,6 +160,18 @@ FFmpegArgumentBuilder::generateAudioCodecs(const VectorArgument<int> &streams,
         LOG_DEBUG(Logger::Priority::INFO, "Skipping audio stream", i,
                   "for not being in the list.");
         continue;
+      }
+    }
+
+    if (wanted_language.size() > 0) {
+      if (!ListUtils::contains(wanted_language, media_language)) {
+        LOG_DEBUG(Logger::INFO, "Skipping audio stream", i,
+                  "for not being in language list.", "[", media_language, "]",
+                  "[", ListUtils::join(wanted_language), "]");
+        continue;
+      } else {
+        LOG_DEBUG(Logger::INFO, "Audio index [", i,
+                  "] is correct language:", media_language);
       }
     }
 
@@ -455,18 +478,20 @@ std::vector<std::string> FFmpegArgumentBuilder::build() {
   result.push_back("-map 0:v:0");
 
   // Add audio codecs.
+  // TODO: it looks like we are copying the vector and returning a new instance
+  // instead of just inserting into the vector directly
   for (auto codec : container->getAudioCodecs()) {
-    ListUtils::insertInto(result, codec->buildFFmpegArgument());
+    result = ListUtils::insertInto(result, codec->buildFFmpegArgument());
   }
 
   // Add subtitle codecs.
   for (auto codec : container->getSubtitleCodecs()) {
-    ListUtils::insertInto(result, codec->buildFFmpegArgument());
+    result = ListUtils::insertInto(result, codec->buildFFmpegArgument());
   }
 
   // Add attachments.
   for (auto codec : container->getAttachments()) {
-    ListUtils::insertInto(result, codec->buildFFmpegArgument());
+    result = ListUtils::insertInto(result, codec->buildFFmpegArgument());
   }
 
   result.push_back("-c:v " + arguments.running_encoder);
@@ -502,13 +527,39 @@ std::vector<std::string> FFmpegArgumentBuilder::build() {
     result.push_back(crf_argument);
   }
 
+  if (argumentRegistry.get_p<Command_N::DENOISE>().hasData()) {
+    const std::string level =
+        argumentRegistry.get_p<Command_N::DENOISE>().get();
+
+    if (StringUtils::contains(container->getVideoCodec()->getCommonName(),
+                              std::regex("hevc|x265"))) {
+      // handle h264/hevc (unlikely)
+    } else if (StringUtils::contains(
+                   container->getVideoCodec()->getCommonName(),
+                   std::regex("av1"))) {
+
+      if (level == "low") {
+        result.push_back("-svtav1-params film-grain=8:film-grain-denoise=1");
+      } else if (level == "medium") {
+        result.push_back("-svtav1-params film-grain=12:film-grain-denoise=1");
+      } else if (level == "high") {
+        result.push_back("-svtav1-params film-grain=16:film-grain-denoise=1");
+      } else {
+        LOG(Logger::_ERROR,
+            "Level for denoise was not within the accepted values "
+            "[low|medium|high]. Provided:",
+            level);
+        this->term();
+      }
+    }
+  }
+
   const std::string &hdr_type = argumentRegistry.get_p<Command_N::SDR>();
   const bool &crop = argumentRegistry.get_p<Command_N::CROP>().get();
   std::string vf_line = "";
 
   // TODO figure a better way to handle this
   if (hdr_type == "hdr10") {
-
     // drop master data
     // TODO: i dont know if this is encoder specific, but seeing as it
     // references hevc I would assume so
@@ -521,14 +572,15 @@ std::vector<std::string> FFmpegArgumentBuilder::build() {
         "DISPLAY_METADATA,sidedata=mode=delete:type=CONTENT_LIGHT_LEVEL,";
 
   } else if (hdr_type == "hlg") {
-
     // drop master data
     // TODO: i dont know if this is encoder specific, but seeing as it
     // references hevc I would assume so
     // result.push_back("-bsf:v hevc_metadata=master_display=0:max_cll=0");
     vf_line =
-        "zscale=t=linear,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,"
-        "zscale=t=bt709:m=bt709:r=tv:dither=error_diffusion,format=yuv420p10le,"
+        "zscale=t=linear,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat="
+        "0,"
+        "zscale=t=bt709:m=bt709:r=tv:dither=error_diffusion,format="
+        "yuv420p10le,"
         "sidedata=mode=delete:type=MASTERING_DISPLAY_METADATA,sidedata=mode="
         "delete:type=CONTENT_LIGHT_LEVEL,";
   } else {
