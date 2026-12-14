@@ -45,7 +45,7 @@
     },
     "av1_nvenc": {
         "defaults": {
-            "runningPreset": "high_quality",
+            "runningPreset": "p6",
             "runningLevel": "4.1",
             "runningTune": "DEFAULT"
         },
@@ -59,7 +59,7 @@
             "nvidia_av1",
             "av1_nvidia"
         ],
-        "controlRateFlag": "-crf",
+        "controlRateFlag": "-rc vbr -b:v 0 -cq",
         "supportedLevels": [
             "1.0",
             "1.1",
@@ -74,12 +74,12 @@
             "5.2"
         ],
         "supportedPresets": [
-            "default",
-            "high_quality",
-            "performance",
-            "low_latency",
-            "lossless",
-            "high_performance"
+            "p1",
+            "p2",
+            "p3",
+            "p4",
+            "p5",
+            "p6"
         ],
         "supportedTunes": [
             "ZERO_LATENCY",
