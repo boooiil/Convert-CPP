@@ -15,6 +15,7 @@
         "supportedAudioCodecs": [
             "aac",
             "ac3",
+            "dts",
             "eac3",
             "mp3",
             "flac",
@@ -27,8 +28,8 @@
         "supportedSubtitleCodecs": [
             "ass",
             "hdmv_pgs_subtitle",
-            "dvb_sub",
-            "mov_text",
+            "dvd_subtitle",
+            "dvb_subtitle",
             "srt",
             "ssa",
             "subrip",
@@ -77,7 +78,8 @@
             "libopus"
         ],
         "supportedSubtitleCodecs": [
-            "dvb_sub",
+            "dvd_subtitle",
+            "dvb_subtitle",
             "srt",
             "mov_text"
         ],

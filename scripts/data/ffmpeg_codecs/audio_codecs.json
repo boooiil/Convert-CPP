@@ -75,6 +75,48 @@
             "fltp"
         ]
     },
+    "dts": {
+        "defaults": {
+            "channel": 6,
+            "sampleRate": 48000,
+            "bitDepth": "s32p"
+        },
+        "name": "dts",
+        "displayName": "DTS",
+        "aliases": [
+            "dts",
+            "dca"
+        ],
+        "supportedChannels": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+        ],
+        "supportedSampleRates": [
+            8000,
+            11025,
+            12000,
+            16000,
+            22050,
+            24000,
+            32000,
+            44100,
+            48000,
+            88200,
+            96000,
+            176400,
+            192000
+        ],
+        "supportedBitDepths": [
+            "s32p",
+            "fltp"
+        ]
+    },
     "eac3": {
         "defaults": {
             "channel": 2,
