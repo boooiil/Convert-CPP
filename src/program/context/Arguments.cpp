@@ -4,6 +4,7 @@
 #include "src/program/settings/arguments/CodecArgument.h"
 #include "src/program/settings/arguments/EnumArgument.h"
 #include "src/program/settings/arguments/StringArgument.h"
+#include "src/program/settings/arguments/VectorArgument.h"
 #include "src/program/settings/arguments/VectorCodecArgument.h"
 #include "src/program/settings/enums/Command_N.h"
 #include "src/program/settings/enums/Tunes_N.h"
@@ -75,6 +76,10 @@ Arguments::Arguments(RuntimeEnvironment &run_env,
            std::make_unique<IntegerArgument>(
                Command_N::definition(Command_N::CRF).getLongDescription(),
                "-crf", "--crf", "[int]", -1))
+      .add(Command_N::DENOISE,
+           std::make_unique<StringArgument>(
+               Command_N::definition(Command_N::DENOISE).getLongDescription(),
+               "-denoise", "--denoise", "[low|medium|high]", ""))
       .add(Command_N::DISPLAYREFRESH,
            std::make_unique<IntegerArgument>(
                Command_N::definition(Command_N::DISPLAYREFRESH)
@@ -111,6 +116,13 @@ Arguments::Arguments(RuntimeEnvironment &run_env,
            std::make_unique<FlagArgument>(
                Command_N::definition(Command_N::OVERWRITE).getLongDescription(),
                "-o", "--overwrite", "", false))
+      .add(Command_N::AUDIOLANGUAGE, // TODO: Make this global language instead
+                                     // of audio specific.
+           std::make_unique<VectorArgument<std::string>>(
+               Command_N::definition(Command_N::AUDIOLANGUAGE)
+                   .getLongDescription(),
+               "-lang", "--language", "[eng,jap,esp...]",
+               std::vector<std::string>()))
       .add(Command_N::LOGGINGOPTIONS,
            std::make_unique<EnumArgument<LogFormat_N::LogFormat>>(
                Command_N::definition(Command_N::LOGGINGOPTIONS)
@@ -175,7 +187,9 @@ void Arguments::validate() {
   if (encoder.empty()) {
     this->running_encoder = "libsvtav1";
   } else {
-    this->running_encoder = encoder;
+    auto codec = CodecFactory::get<CodecFactory::VIDEO>(encoder);
+    this->argumentRegistry.get_p<Command_N::ENCODER>().set(codec.get_name());
+    this->running_encoder = codec.get_name();
   }
 
   if (!this->run_env.hw_cap.supportedHWAccel.empty()) {

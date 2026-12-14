@@ -26,6 +26,7 @@ public:
     AMOUNT,          // IntegerArgument
     AUDIOCHANNELS,   // IntegerArgument
     AUDIOCODEC,      // VectorArgument<std::string>
+    AUDIOLANGUAGE,   // VectorArgument<std::string>
     AUDIOSTREAMS,    // VectorArgument<int>
     AUDIOBITDEPTH,   // VectorArgument<std::string>
     AUDIOBITRATE,    // VectorArgument<int>
@@ -35,6 +36,7 @@ public:
     CONSTRAIN,       // FlagArgument
     CONTAINER,       // EnumStringArgument<Container>
     CRF,             // IntegerArgument
+    DENOISE,         // StringArgument
     DISPLAYREFRESH,  // IntegerArgument
     ENCODER,         // EnumStringArgument<Encoders>
     HELP,            // FlagArgument
@@ -70,6 +72,8 @@ public:
       return DefinitionRegistry::get("command_audiobitdepth");
     case AUDIOBITRATE:
       return DefinitionRegistry::get("command_audiobitrate");
+    case AUDIOLANGUAGE:
+      return DefinitionRegistry::get("command_audiolanguage");
     case AUDIOSAMPLERATE:
       return DefinitionRegistry::get("command_audiosamplerate");
     case BITRATE:
@@ -82,6 +86,8 @@ public:
       return DefinitionRegistry::get("command_container");
     case CRF:
       return DefinitionRegistry::get("command_crf");
+    case DENOISE:
+      return DefinitionRegistry::get("command_denoise");
     case DISPLAYREFRESH:
       return DefinitionRegistry::get("command_displayrefresh");
     case ENCODER:
@@ -178,6 +184,10 @@ template <> struct CommandValueType<Command_N::CRF> {
   using type = IntegerArgument;
 };
 
+template <> struct CommandValueType<Command_N::DENOISE> {
+  using type = StringArgument;
+};
+
 template <> struct CommandValueType<Command_N::DISPLAYREFRESH> {
   using type = IntegerArgument;
 };
@@ -204,6 +214,10 @@ template <> struct CommandValueType<Command_N::HARDWAREENCODE> {
 
 template <> struct CommandValueType<Command_N::INFO> {
   using type = FlagArgument;
+};
+
+template <> struct CommandValueType<Command_N::AUDIOLANGUAGE> {
+  using type = VectorArgument<std::string>;
 };
 
 template <> struct CommandValueType<Command_N::LOGGINGOPTIONS> {
