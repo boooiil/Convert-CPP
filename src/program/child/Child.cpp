@@ -101,17 +101,33 @@ void Child::prepare(std::vector<std::string> &args) {
 void Child::run(void) {
   // once every second
   this->setStopping(false);
-  int currentAmount = static_cast<int>(this->converting.size());
+  unsigned long convertingAmount = this->converting.size();
+  unsigned long pendingAmount = this->pending.size();
+  unsigned long completedAmount = this->complete.size();
 
-  IntegerArgument setAmount =
+  IntegerArgument wantedAmount =
       arguments->argumentRegistry.get_p<Command_N::AMOUNT>();
 
-  LOG_DEBUG(Logger::Priority::INFO, "C:" + std::to_string(currentAmount),
-            "W:" + setAmount.toString(),
-            "T:" +
-                std::to_string(this->pending.size() + this->converting.size()));
+  LOG_VERBOSE(Logger::Priority::INFO, "C:" + std::to_string(convertingAmount),
+              "W:" + wantedAmount.toString(),
+              "T:" + std::to_string(pendingAmount + convertingAmount));
 
-  if ((currentAmount < (int)setAmount) && !this->pending.empty()) {
+  LOG_VERBOSE(Logger::INFO, "converting queue size:", convertingAmount);
+  LOG_VERBOSE(Logger::INFO, "pending queue size:", pendingAmount);
+  LOG_VERBOSE(Logger::INFO, "completed queue size:", completedAmount);
+
+  if (convertingAmount + pendingAmount == 0) {
+    LOG_DEBUG(
+        Logger::INFO,
+        "Not converting media nor are there any pending media, stopping.");
+    this->setStopping(true);
+    this->setCompleted(true);
+  }
+
+  // if there are pending media to be added
+  if ((convertingAmount < (int)wantedAmount) && pendingAmount > 0) {
+    LOG_VERBOSE(Logger::INFO, "current amount was less than set amount and "
+                              "pending queue was not empty.");
     Media *media = this->pending.front();
 
     // if there are no media files waiting
@@ -121,7 +137,7 @@ void Child::run(void) {
       LOG_DEBUG(Logger::Priority::INFO, "Media is not waiting:",
                 media->getFile().naming.original_name_ext,
                 Activity_N::definition(media->getActivity()));
-      if (currentAmount == 0) {
+      if (convertingAmount == 0) {
         this->setStopping(true);
         this->setCompleted(true);
         // Program::stopFlag = true;
@@ -142,16 +158,16 @@ void Child::run(void) {
   }
 
   // error if there are more converting than allowed
-  if (currentAmount > (int)setAmount) {
+  if (convertingAmount > (int)wantedAmount) {
     LOG(Logger::Priority::INFO,
         LogColor::fgRed(
             "CURRENT TRANSCODES ARE GREATER THAN THE ALLOWED AMOUNT."));
 
     LOG(Logger::Priority::INFO,
-        LogColor::fgRed("CURRENT ALLOWED AMOUNT: " + setAmount.toString()));
+        LogColor::fgRed("CURRENT ALLOWED AMOUNT: " + wantedAmount.toString()));
 
     LOG(Logger::Priority::INFO,
-        LogColor::fgRed("CURRENT QUEUE: " + setAmount.toString()));
+        LogColor::fgRed("CURRENT QUEUE: " + wantedAmount.toString()));
 
     // iterate over converting
     while (!this->converting.empty()) {
@@ -202,7 +218,7 @@ void Child::run(void) {
 
       LOG_DEBUG(Logger::Priority::INFO,
                 "Media ended:", media->getFile().naming.conversion_name);
-      this->pending.push(media);
+      this->complete.push(media);
       LOG_DEBUG(Logger::Priority::INFO, "pending size after finish:",
                 std::to_string(this->pending.size()));
     } else {
@@ -211,8 +227,8 @@ void Child::run(void) {
     this->converting.pop();
   }
 
-  LOG_DEBUG(Logger::Priority::INFO,
-            "t_queue size:", std::to_string(t_queue.size()));
+  LOG_VERBOSE(Logger::Priority::INFO,
+              "t_queue size:", std::to_string(t_queue.size()));
   this->converting = t_queue;
 
   // if (this->processSettings->argumentParser->loggingFormat.get() ==
@@ -244,6 +260,17 @@ void Child::end(void) {
 
   // call threads descructor and clear the vector
   workerThreads.clear();
+
+  // iterate over completed
+  while (!this->complete.empty()) {
+    Media *media = this->complete.front();
+    this->complete.pop();
+
+    LOG_DEBUG(Logger::Priority::INFO, "Deconstructing media in:",
+              media->getFile().naming.original_name_ext);
+
+    delete media;
+  }
 
   // iterate over pending
   while (!this->pending.empty()) {

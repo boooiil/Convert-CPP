@@ -20,6 +20,8 @@ public:
   std::queue<Media *> converting;
   /// @brief Holds media files that are waiting to be converted.
   std::queue<Media *> pending;
+  /// @brief Holds media files that are finished.
+  std::queue<Media *> complete;
 
   Child(RuntimeEnvironment &run_env, std::shared_ptr<Arguments> arguments);
 
