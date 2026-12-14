@@ -2,7 +2,6 @@
 
 #include <cmath>
 #include <regex>
-#include <sstream>
 #include <string>
 
 auto StringUtils::truncateString(std::string str,

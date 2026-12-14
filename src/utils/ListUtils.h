@@ -79,6 +79,9 @@ public:
   template <typename T>
   static std::vector<T> insertInto(std::vector<T> base,
                                    std::vector<T> addition) {
+
+    // LOG_DEBUG(Logger::INFO, "Inserting", "[", join(addition, ", "),
+    //           "] into: ", "[", join(base, ", "), "]");
     base.insert(base.end(), addition.begin(), addition.end());
     return base;
   }

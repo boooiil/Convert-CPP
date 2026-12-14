@@ -131,6 +131,7 @@ public:
   setAudioCodec(const std::vector<BaseAudioCodec *> &_audio_codecs) {
     // use default video codec if null
     if (_audio_codecs.empty()) {
+      LOG_DEBUG(Logger::WARNING, "Supplied audio codecs was empty.");
       return;
     }
 
