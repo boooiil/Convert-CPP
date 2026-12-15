@@ -2,7 +2,9 @@ import os
 
 def generate(
         class_prefix: str, 
-        parent_class: str, 
+        parent_class: str,
+        registry_member_name: str,
+        registry_member_path: str, 
         data: list[str], 
         destination: str):
     """
@@ -21,44 +23,44 @@ def generate(
         includes += f'#include "{class_prefix}_{class_name}_Generated.h"\n'
         initBody += f"""
   for (auto &alias : {class_prefix}_{class_name}_Generated::get_aliases_static()) {{
-    codec_registry.add(
+    factory_registry.add(
       alias,
-      std::make_unique<CodecRegistryMember>(
-        CodecRegistryMember::generate<{class_prefix}_{class_name}_Generated>()));
+      std::make_unique<{registry_member_name}>(
+        {registry_member_name}::generate<{class_prefix}_{class_name}_Generated>()));
   }}
 """
 
     body = f"""#include "{class_prefix}Factory.h"
-#include "../CodecRegistryMember.h"
+#include "{registry_member_path}"
 {includes}
 #include <functional>
 #include <string>
 
-Registry<std::string, CodecRegistryMember> {class_prefix}Factory::codec_registry;
+Registry<std::string, {registry_member_name}> {class_prefix}Factory::factory_registry;
 
 auto {class_prefix}Factory::create(const std::string &name) 
     -> {parent_class} * {{
 
-  if (!codec_registry.has(name)) {{
+  if (!factory_registry.has(name)) {{
     throw std::runtime_error("Codec '" + name + "' not found in registry for factory ({class_prefix}).");
   }}
 
-  auto codec = codec_registry.get(name).create();
-  auto cast_codec = static_cast<{parent_class}*>(codec);
+  auto member = factory_registry.get(name).create();
+  auto caster = static_cast<{parent_class}*>(member);
 
-  return cast_codec;
+  return caster;
 
 }}
 
 auto {class_prefix}Factory::registry()
-    -> const Registry<std::string, CodecRegistryMember> & {{
+    -> const Registry<std::string, {registry_member_name}> & {{
 
-  return codec_registry;
+  return factory_registry;
 }}
 
 auto {class_prefix}Factory::initialize() -> void {{
-  if (!codec_registry.empty()) {{
-    codec_registry.clear();
+  if (!factory_registry.empty()) {{
+    factory_registry.clear();
   }}
 {initBody}
 }}"""
