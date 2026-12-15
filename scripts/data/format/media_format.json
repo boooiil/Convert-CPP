@@ -1,0 +1,162 @@
+{
+    "2160p": {
+        "aliases": [
+            "2160p",
+            "2160",
+            "4K"
+        ],
+        "crf": 24,
+        "bitrate_constant": 30.0,
+        "bitrate_min": 30.0,
+        "bitrate_max": 40.0,
+        "width": 3840,
+        "height": 2160,
+        "crop_width": 3840,
+        "crop_height": 1600,
+        "scale_width": 3840,
+        "scale_height": 2160
+    },
+    "1440p": {
+        "aliases": [
+            "1440p",
+            "1440",
+            "QHD"
+        ],
+        "crf": 24,
+        "bitrate_constant": 20.0,
+        "bitrate_min": 20.0,
+        "bitrate_max": 27.0,
+        "width": 2560,
+        "height": 1440,
+        "crop_width": 2560,
+        "crop_height": 1068,
+        "scale_width": 2560,
+        "scale_height": 1440
+    },
+    "1080p": {
+        "aliases": [
+            "1080p",
+            "1080",
+            "FHD"
+        ],
+        "crf": 24,
+        "bitrate_constant": 2.0,
+        "bitrate_min": 1.6,
+        "bitrate_max": 2.2,
+        "width": 1920,
+        "height": 1080,
+        "crop_width": 1920,
+        "crop_height": 800,
+        "scale_width": 1920,
+        "scale_height": 1080
+    },
+    "1080pm": {
+        "aliases": [
+            "1080pm"
+        ],
+        "crf": 24,
+        "bitrate_constant": 2.0,
+        "bitrate_min": 1.6,
+        "bitrate_max": 2.2,
+        "width": 1920,
+        "height": 1080,
+        "crop_width": 1920,
+        "crop_height": 870,
+        "scale_width": 1920,
+        "scale_height": 1080
+    },
+    "1080pn": {
+        "aliases": [
+            "1080pn"
+        ],
+        "crf": 24,
+        "bitrate_constant": 2.0,
+        "bitrate_min": 1.6,
+        "bitrate_max": 2.2,
+        "width": 1920,
+        "height": 1080,
+        "crop_width": 1920,
+        "crop_height": 960,
+        "scale_width": 1920,
+        "scale_height": 1080
+    },
+    "720p": {
+        "aliases": [
+            "720p",
+            "720",
+            "HD"
+        ],
+        "crf": 24,
+        "bitrate_constant": 1.4,
+        "bitrate_min": 1.2,
+        "bitrate_max": 1.8,
+        "width": 1280,
+        "height": 720,
+        "crop_width": 1280,
+        "crop_height": 534,
+        "scale_width": 1280,
+        "scale_height": 720
+    },
+    "720pm": {
+        "aliases": [
+            "720pm"
+        ],
+        "crf": 24,
+        "bitrate_constant": 1.4,
+        "bitrate_min": 1.2,
+        "bitrate_max": 1.8,
+        "width": 1280,
+        "height": 720,
+        "crop_width": 1280,
+        "crop_height": 580,
+        "scale_width": 1280,
+        "scale_height": 720
+    },
+    "720pn": {
+        "aliases": [
+            "720pn"
+        ],
+        "crf": 24,
+        "bitrate_constant": 1.4,
+        "bitrate_min": 1.2,
+        "bitrate_max": 1.8,
+        "width": 1280,
+        "height": 720,
+        "crop_width": 1280,
+        "crop_height": 640,
+        "scale_width": 1280,
+        "scale_height": 720
+    },
+    "480p": {
+        "aliases": [
+            "480p",
+            "480"
+        ],
+        "crf": 24,
+        "bitrate_constant": 0.6,
+        "bitrate_min": 0.4,
+        "bitrate_max": 0.8,
+        "width": 854,
+        "height": 720,
+        "crop_width": 854,
+        "crop_height": 356,
+        "scale_width": 854,
+        "scale_height": 480
+    },
+    "480pc": {
+        "aliases": [
+            "480pc",
+            "PAL"
+        ],
+        "crf": 24,
+        "bitrate_constant": 0.6,
+        "bitrate_min": 0.4,
+        "bitrate_max": 0.8,
+        "width": 854,
+        "height": 720,
+        "crop_width": 640,
+        "crop_height": 480,
+        "scale_width": 854,
+        "scale_height": 480
+    }
+}
