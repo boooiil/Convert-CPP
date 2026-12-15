@@ -34,7 +34,9 @@ Media::Media(Arguments &arguments, uuids::uuid id, std::string name,
       ffmpegArguments(nullptr), activity(Activity_N::WAITING),
       file(FileContainer(
           name, path,
-          arguments.argumentRegistry.get_p<Command_N::QUALITY>().get().name,
+          arguments.argumentRegistry.get_p<Command_N::QUALITY>()
+              .get()
+              ->getName(),
           arguments.argumentRegistry.get_p<Command_N::CONTAINER>())),
       arguments(arguments) {}
 

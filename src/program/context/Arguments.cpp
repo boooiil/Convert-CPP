@@ -1,5 +1,7 @@
 
 #include "Arguments.h"
+#include "src/program/child/media/format/BaseMediaFormat.h"
+#include "src/program/child/media/format/MediaFormatFactory.h"
 #include "src/program/ffmpeg/codecs/CodecFactory.h"
 #include "src/program/settings/arguments/CodecArgument.h"
 #include "src/program/settings/arguments/EnumArgument.h"
@@ -136,7 +138,8 @@ Arguments::Arguments(RuntimeEnvironment &run_env,
            std::make_unique<Quality>(
                Command_N::definition(Command_N::QUALITY).getLongDescription(),
                "-q", "--quality", "[str]",
-               MediaDefinedFormat::formats.at("720p")))
+               std::unique_ptr<BaseMediaFormat>(
+                   MediaFormatFactory::create("720p"))))
       .add(Command_N::SDR,
            std::make_unique<StringArgument>(
                Command_N::definition(Command_N::SDR).getLongDescription(),

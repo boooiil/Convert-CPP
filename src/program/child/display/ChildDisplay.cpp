@@ -54,7 +54,7 @@ void ChildDisplay::print(JSONSerializableRunner &ticker) {
       StringUtils::bracket("TARGET ENC", CRM.get_display_name());
 
   std::string resolution = StringUtils::bracket(
-      "RES", argumentRegistry.get_p<Command_N::QUALITY>().get().name);
+      "RES", argumentRegistry.get_p<Command_N::QUALITY>().get()->getName());
 
   std::string tune = StringUtils::bracket(
       "TUNE", Tunes_N::definition(argumentRegistry.get_p<Command_N::TUNE>()));

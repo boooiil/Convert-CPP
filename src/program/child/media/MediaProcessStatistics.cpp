@@ -16,8 +16,8 @@
 #include <vector>
 
 #include "Media.h"
-#include "MediaFormat.h"
 #include "MediaProcess.h"
+#include "src/program/child/media/format/BaseMediaFormat.h"
 #include "src/program/context/Arguments.h"
 #include "src/program/ffmpeg/probe/ProbeResult.h"
 #include "src/program/ffmpeg/probe/ProbeResultStreamVideo.h"
@@ -136,18 +136,31 @@ void MediaProcessStatistics::parse(std::string data) {
 
     Arguments &arguments = this->object->getArguments();
     ArgumentRegistry &argumentRegistry = arguments.argumentRegistry;
-    MediaFormat format = argumentRegistry.get_p<Command_N::QUALITY>().get();
+    BaseMediaFormat &format =
+        *argumentRegistry.get_p<Command_N::QUALITY>().get();
+    auto &file = this->object->getFile();
 
-    this->object->getFile().video_info.convertedWidth =
-        std::to_string(format.width);
-    this->object->getFile().video_info.convertedHeight =
-        std::to_string(format.getResolution(
-            this->object->getFile().video_info.width,
-            this->object->getFile().video_info.height, format.width));
-    this->object->getFile().video_info.convertedResolution =
-        this->object->getFile().video_info.convertedWidth + ":" +
-        this->object->getFile().video_info.convertedHeight;
-    this->object->getFile().video_info.crf = format.crf;
+    file.video_info.convertedWidth = std::to_string(format.get_width());
+
+    // this->object->getFile().video_info.convertedHeight =
+    //     std::to_string(format.getResolution(
+    //         this->object->getFile().video_info.width,
+    //         this->object->getFile().video_info.height, format.width));
+
+    int newHeight =
+        static_cast<int>(ceil(static_cast<double>(file.video_info.height) /
+                              file.video_info.width * format.get_width()));
+
+    if (newHeight % 2 != 0)
+      newHeight += 1;
+
+    file.video_info.convertedHeight = std::to_string(newHeight);
+
+    file.video_info.convertedResolution =
+        file.video_info.convertedWidth + ":" + file.video_info.convertedHeight;
+
+    file.video_info.crf = format.get_crf();
+
   } catch (const std::exception &e) {
     LOG_DEBUG(Logger::Priority::INFO, "ERROR: ", e.what());
     this->object->setActivity(Activity_N::FAILED_JSON_PARSE);
