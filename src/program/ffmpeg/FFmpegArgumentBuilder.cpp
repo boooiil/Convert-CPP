@@ -4,7 +4,7 @@
 
 #include "src/program/Program.h"
 #include "src/program/child/media/Media.h"
-#include "src/program/child/media/MediaFormat.h"
+#include "src/program/child/media/format/BaseMediaFormat.h"
 #include "src/program/ffmpeg/codecs/CodecFactory.h"
 #include "src/program/ffmpeg/codecs/audio/BaseAudioCodec.h"
 #include "src/program/ffmpeg/codecs/container/BaseContainer.h"
@@ -27,7 +27,7 @@ FFmpegArgumentBuilder::FFmpegArgumentBuilder(Media *_media)
     : container(nullptr), media(_media) {
   Arguments &arguments = _media->getArguments();
   ArgumentRegistry &argumentRegistry = arguments.argumentRegistry;
-  MediaFormat format = argumentRegistry.get_p<Command_N::QUALITY>().get();
+  BaseMediaFormat &format = *argumentRegistry.get_p<Command_N::QUALITY>().get();
 
   std::string wanted_enc = arguments.running_encoder;
   std::string wanted_container =
@@ -456,7 +456,7 @@ std::vector<std::string> FFmpegArgumentBuilder::build() {
   // ProgramOptions& programSettings = *Program::settings->programOptions;
   Arguments &arguments = media->getArguments();
   ArgumentRegistry &argumentRegistry = arguments.argumentRegistry;
-  MediaFormat format = argumentRegistry.get_p<Command_N::QUALITY>().get();
+  BaseMediaFormat &format = *argumentRegistry.get_p<Command_N::QUALITY>().get();
 
   std::vector<std::string> result;
 
@@ -505,8 +505,8 @@ std::vector<std::string> FFmpegArgumentBuilder::build() {
 
   // user-defined crf
   int user_crf = argumentRegistry.get_p<Command_N::CRF>();
-  std::string crf_value =
-      user_crf > 0 ? std::to_string(user_crf) : std::to_string(format.crf);
+  std::string crf_value = user_crf > 0 ? std::to_string(user_crf)
+                                       : std::to_string(format.get_crf());
   std::string encoder_crf_value = container->getVideoCodec()->controlRateFlag();
   std::string crf_argument = encoder_crf_value + " " + crf_value;
 
@@ -515,14 +515,20 @@ std::vector<std::string> FFmpegArgumentBuilder::build() {
       argumentRegistry.get_p<Command_N::CONSTRAIN>().get();
 
   if (is_bitrate_limited) {
-    result.push_back("-b:v " + std::to_string(format.bitrate) + "M");
-    result.push_back("-bufsize " + std::to_string(format.bitrate * 2) + "M");
-    result.push_back("-maxrate " + std::to_string(format.max * 2) + "M");
-    result.push_back("-minrate " + std::to_string(format.min * 2) + "M");
+    result.push_back("-b:v " + std::to_string(format.get_bitrate_constant()) +
+                     "M");
+    result.push_back("-bufsize " +
+                     std::to_string(format.get_bitrate_constant() * 2) + "M");
+    result.push_back("-maxrate " +
+                     std::to_string(format.get_bitrate_max() * 2) + "M");
+    result.push_back("-minrate " +
+                     std::to_string(format.get_bitrate_min() * 2) + "M");
   } else if (is_bitrate_constrained) {
     result.push_back(crf_argument);
-    result.push_back("-bufsize " + std::to_string(format.bitrate * 2) + "M");
-    result.push_back("-maxrate " + std::to_string(format.max * 2) + "M");
+    result.push_back("-bufsize " +
+                     std::to_string(format.get_bitrate_constant() * 2) + "M");
+    result.push_back("-maxrate " +
+                     std::to_string(format.get_bitrate_max() * 2) + "M");
   } else {
     result.push_back(crf_argument);
   }
@@ -597,18 +603,18 @@ std::vector<std::string> FFmpegArgumentBuilder::build() {
       result.push_back("-pix_fmt yuv420p10le");
     } else if (StringUtils::contains(arguments.running_encoder,
                                      std::regex("264"))) {
-      result.push_back("-profile:v high10");
-      result.push_back("-pix_fmt yuv420p10le");
+      // result.push_back("-profile:v high10");
+      // result.push_back("-pix_fmt yuv420p10le");
     }
   }
 
   if (crop) {
-    vf_line += "scale=" + media->getFile().video_info.convertedResolution +
-               ":flags=lanczos,crop=" + format.crop;
+    vf_line += "scale=" + media->getFile().video_info.convertedWidth +
+               ":-2:flags=lanczos,crop=" + format.get_crop_string();
 
   } else
-    vf_line += "scale=" + media->getFile().video_info.convertedResolution +
-               ":flags=lanczos";
+    vf_line += "scale=" + media->getFile().video_info.convertedWidth +
+               ":-2:flags=lanczos";
 
   result.push_back("-vf \"" + vf_line + "\"");
 
