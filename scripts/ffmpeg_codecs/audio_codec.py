@@ -11,10 +11,12 @@ class AudioCodec(TypedDict):
     defaults: AudioCodecDefaults
     name: str
     displayName: str
+    commonName: str
     aliases: List[str]
     supportedChannels: List[int]
     supportedSampleRates: List[int]
     supportedBitDepths: List[int]
+    isHardware: str
 
 AudioCodecs = Dict[str, AudioCodec]
 

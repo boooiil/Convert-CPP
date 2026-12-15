@@ -11,11 +11,13 @@ class Container(TypedDict):
     defaults: ContainerDefaults
     name: str
     displayName: str
+    commonName: str
     aliases: List[str]
     supportedAudioCodecs: List[str]
     supportedSubtitleCodecs: List[str]
     supportedVideoCodecs: List[str]
     supportedAttachments: List[str]
+    isHardware: str
 
 Containers = Dict[str, Container]
 

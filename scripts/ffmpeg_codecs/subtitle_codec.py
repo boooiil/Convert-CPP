@@ -10,9 +10,11 @@ class SubtitleCodec(TypedDict):
     defaults: SubtitleCodecDefaults
     name: str
     displayName: str
+    commonName: str
     arg: str
     aliases: List[str]
     isImage: bool
+    isHardware: str
 
 SubtitleCodecs = Dict[str, SubtitleCodec]
 

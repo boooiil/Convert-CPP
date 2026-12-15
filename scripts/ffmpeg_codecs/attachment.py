@@ -9,7 +9,9 @@ class Attachment(TypedDict):
     # defaults: AttachmentDefaults
     name: str
     displayName: str
+    commonName: str
     aliases: List[str]
+    isHardware: str
 
 Attachments = Dict[str, Attachment]
 

@@ -13,7 +13,7 @@ class VideoCodec(TypedDict):
     displayName: str
     commonName: str
     controlRateFlag: str
-    isHardware: bool
+    isHardware: str
     aliases: List[str]
     supportedPresets: List[str]
     supportedLevels: List[str]
