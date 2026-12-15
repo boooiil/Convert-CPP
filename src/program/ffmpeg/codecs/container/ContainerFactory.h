@@ -12,16 +12,16 @@ public:
   static auto create(const std::string &name) -> BaseContainer *;
   static auto registry() -> const Registry<std::string, CodecRegistryMember> &;
   static auto has(const std::string &key) -> const bool {
-    return codec_registry.has(key);
+    return factory_registry.has(key);
   }
   static auto getCodecRegistryMember(const std::string &name)
       -> const CodecRegistryMember & {
-    return codec_registry.get(name);
+    return factory_registry.get(name);
   }
   static auto initialize() -> void;
 
 private:
-  static Registry<std::string, CodecRegistryMember> codec_registry;
+  static Registry<std::string, CodecRegistryMember> factory_registry;
 };
 
 #endif // CONTAINER_FACTORY_H
