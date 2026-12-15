@@ -15,7 +15,7 @@
  * @brief Number utilities class.
  */
 class NumberUtils {
- public:
+public:
   /**
    * @brief Format number to string.
    *
@@ -35,4 +35,4 @@ class NumberUtils {
   static std::string formatNumber(double number, int digits);
 };
 
-#endif  // !NUMBER_UTILS_H
+#endif // !NUMBER_UTILS_H
