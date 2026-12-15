@@ -34,7 +34,7 @@ public:
   virtual const bool hasData(void) const override { return value; }
   virtual const bool isFlag(void) const override { return true; }
 
-  explicit operator bool(void) const override {
+  explicit operator const bool &(void) const override {
     std::cout << "operator bool() called, value: " << value << std::endl;
     return value;
   }

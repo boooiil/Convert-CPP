@@ -14,7 +14,8 @@ public:
   BaseArgument(std::string _helpMessage, std::string _flag,
                std::string _longFlag, std::string _typeDescriptor, T data)
       : GenericArgument(), helpMessage(_helpMessage), flag(_flag),
-        longFlag(_longFlag), typeDescriptor(_typeDescriptor), value(data) {
+        longFlag(_longFlag), typeDescriptor(_typeDescriptor),
+        value(std::move(data)) {
     LOG_DEBUG(Logger::Priority::INFO, "Creating BaseArgument with flag: " +
                                           _flag + ", longFlag: " + _longFlag +
                                           ", helpMessage: " + _helpMessage);
@@ -24,8 +25,8 @@ public:
 
   ~BaseArgument(void) {}
 
-  virtual T get(void) const { return value; };
-  virtual void set(const T &provided) { value = provided; };
+  virtual const T &get(void) const { return value; };
+  virtual void set(T provided) { value = std::move(provided); };
 
   virtual std::string getHelpMessage(void) const override {
     return helpMessage;
@@ -36,7 +37,7 @@ public:
     return typeDescriptor;
   }
 
-  virtual operator T(void) const { return value; };
+  virtual operator const T &(void) const { return value; };
 
 protected:
   /// @brief Help message for the argument.
