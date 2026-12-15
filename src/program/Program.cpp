@@ -11,6 +11,7 @@
 #include "../utils/logging/Logger.h"
 #include "generics/JSONSerializableRunner.h"
 #include "settings/enums/LogFormat_N.h"
+#include "src/program/child/media/format/MediaFormatFactory.h"
 #include "src/program/context/RuntimeEnvironment.h"
 #include "src/program/ffmpeg/codecs/CodecFactory.h"
 #include "src/utils/logging/Logger.h"
@@ -23,6 +24,7 @@ Program::Program(void) : endable(true) {
 
   // NOTE: Initialization of all codec factories. This might move.
   CodecFactory::initialize();
+  MediaFormatFactory::initialize();
 
   this->runtimeEnv = RuntimeEnvironment::detect();
 }
