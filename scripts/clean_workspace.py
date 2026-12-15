@@ -37,6 +37,7 @@ generated_paths = [
     root / "src" / "program" / "ffmpeg" / "codecs" / "container",
     root / "src" / "program" / "ffmpeg" / "codecs" / "subtitle",
     root / "src" / "program" / "ffmpeg" / "codecs" / "video",
+    root / "src" / "program" / "child" / "media" / "format",
     ]
 
 def rm_recursive(path: Path):
