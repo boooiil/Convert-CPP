@@ -79,7 +79,7 @@ endif
 
 generate:
 	$(PYTHON) scripts/populate_definitions.py ./
-	$(PYTHON) scripts/populate_ffmpeg_types.py ./
+	$(PYTHON) scripts/populate_generated_classes.py ./
 	$(PYTHON) scripts/compile_meson.py ./src/
 # 	node scripts/compile_meson.js
 	@$(MAKE) -s validate_meson_builddir
